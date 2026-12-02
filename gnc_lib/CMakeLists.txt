@@ -11,8 +11,9 @@ target_include_directories(gnc_lib PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
     ${PROJECT_SOURCE_DIR}/shared
     ${PROJECT_SOURCE_DIR}/sim/include
-    ${PROJECT_SOURCE_DIR}/shared/external/eigen-5.0.0/eigen-5.0.0
 )
+
+target_link_libraries(gnc_lib PUBLIC aocs_eigen)
 
 target_compile_definitions(gnc_lib PRIVATE EIGEN_NO_MALLOC)
 

@@ -75,9 +75,8 @@ endif()
 target_include_directories(sim PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
     ${PROJECT_SOURCE_DIR}/shared
-    ${EIGEN_INCLUDE_DIR}
 )
-target_link_libraries(sim PRIVATE gnc_lib tsfile)
+target_link_libraries(sim PRIVATE gnc_lib tsfile aocs_eigen)
 
 find_package(Python3 COMPONENTS Interpreter Development.Module REQUIRED)
 find_package(pybind11 CONFIG REQUIRED)
@@ -89,8 +88,8 @@ aocs_enable_clang_tidy(aocs_orbit "${CMAKE_CURRENT_SOURCE_DIR}/.clang-tidy")
 target_include_directories(aocs_orbit PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
     ${PROJECT_SOURCE_DIR}/shared
-    ${EIGEN_INCLUDE_DIR}
 )
+target_link_libraries(aocs_orbit PRIVATE aocs_eigen)
 set_target_properties(aocs_orbit PROPERTIES
     LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/python"
 )
@@ -106,9 +105,8 @@ if(BUILD_TESTING)
     target_include_directories(sim_math_tests PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/include
         ${PROJECT_SOURCE_DIR}/shared
-        ${EIGEN_INCLUDE_DIR}
     )
-    target_link_libraries(sim_math_tests PRIVATE gnc_lib)
+    target_link_libraries(sim_math_tests PRIVATE gnc_lib aocs_eigen)
     add_test(NAME sim_math_tests COMMAND sim_math_tests)
 endif()
 

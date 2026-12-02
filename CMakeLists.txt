@@ -24,5 +24,10 @@ endfunction()
 
 include(CTest)
 
+add_library(aocs_eigen INTERFACE)
+target_include_directories(aocs_eigen SYSTEM INTERFACE
+    "${PROJECT_SOURCE_DIR}/shared/external/eigen-5.0.0/eigen-5.0.0"
+)
+
 add_subdirectory(gnc_lib)
 add_subdirectory(sim)

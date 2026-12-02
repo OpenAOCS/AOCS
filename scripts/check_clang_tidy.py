@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import argparse
+import re
 import shutil
 import subprocess
 import sys
@@ -10,14 +11,14 @@ PROFILES = (
     (
         "GNC",
         "gnc_lib/.clang-tidy",
-        r"^(?!.*/eigen/).*/gnc_lib/.*",
-        r"^(?!.*/eigen/).*/gnc_lib/.*",
+        r".*/gnc_lib/.*",
+        r".*/gnc_lib/.*",
     ),
     (
         "simulation",
         "sim/.clang-tidy",
-        r"^(?!.*/eigen/).*/(sim/.*|shared/bindings/astro_bindings\.cpp)",
-        r"^(?!.*/eigen/).*/(sim|shared)/.*",
+        r".*/(sim/.*|shared/bindings/astro_bindings\.cpp)",
+        r".*/(sim/.*|shared/bindings/astro_bindings\.cpp)",
     ),
 )
 
@@ -86,7 +87,22 @@ def main() -> int:
             command.append("-fix")
 
         print(f"Running {profile} clang-tidy profile.", flush=True)
-        if subprocess.run(command, cwd=root, check=False).returncode:
+        process = subprocess.Popen(
+            command,
+            cwd=root,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+        )
+        if process.stdout is None:
+            raise RuntimeError("Failed to capture run-clang-tidy output.")
+
+        for line in process.stdout:
+            if re.fullmatch(r"\d+ warnings? generated\.\s*", line):
+                continue
+            print(line, end="", flush=True)
+
+        if process.wait():
             failed = True
 
     return int(failed)
