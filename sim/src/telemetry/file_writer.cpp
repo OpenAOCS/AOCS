@@ -125,7 +125,7 @@ struct FileWriter::Impl {
                        "Write TsFile timestamp");
 
         const auto addValue = [this, row](const std::string& column, auto value) {
-            requireSuccess(tablet.add_value(row, column, value), "Write TsFile column " + column);
+            require_success(tablet.add_value(row, column, value), "Write TsFile column " + column);
         };
         addValue("simulation_id", kSimulationId);
         addValue("t_sec", elapsedTime_s);
