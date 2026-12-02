@@ -24,7 +24,7 @@ void require(bool condition, const char* message) {
     if (!condition) { throw std::runtime_error(message); }
 }
 
-void requireNear(double actual, double expected, double tolerance, const char* message) {
+void require_near(double actual, double expected, double tolerance, const char* message) {
     if (std::abs(actual - expected) > tolerance) {
         std::ostringstream error;
         error << message << " (actual " << std::setprecision(17) << actual << ", expected " << expected << ')';
@@ -32,7 +32,7 @@ void requireNear(double actual, double expected, double tolerance, const char* m
     }
 }
 
-void testQuaternion() {
+void test_quaternion() {
     using Quaternion = sim::math::Quaternion<double>;
     using Vector3    = Eigen::Vector3d;
 
@@ -61,50 +61,50 @@ void testQuaternion() {
     require(rejectedZero, "Normalizing a zero quaternion must fail");
 }
 
-void testIau2000B() {
+void test_iau2000_b() {
     using aocs::environment::EarthRotation;
     using aocs::environment::JulianDate;
 
     const JulianDate date{2400000.5, 53736.0};
     const auto reduction = EarthRotation(date, date).reduce();
-    requireNear(reduction.nutation.longitude, -0.9632552291148362783e-5, 1e-13,
+    require_near(reduction.nutation.longitude, -0.9632552291148362783e-5, 1e-13,
                 "IAU 2000B nutation longitude reference mismatch");
-    requireNear(reduction.nutation.obliquity, 0.4063197106621159367e-4, 1e-13,
+    require_near(reduction.nutation.obliquity, 0.4063197106621159367e-4, 1e-13,
                 "IAU 2000B nutation obliquity reference mismatch");
-    requireNear(reduction.greenwichMeanSiderealTime, 1.754174972210740592, 1e-12,
+    require_near(reduction.greenwichMeanSiderealTime, 1.754174972210740592, 1e-12,
                 "IAU 2000 Greenwich mean sidereal time reference mismatch");
-    requireNear(reduction.equationOfEquinoxes, -0.8835700060003032831e-5, 1e-18,
+    require_near(reduction.equationOfEquinoxes, -0.8835700060003032831e-5, 1e-18,
                 "IAU 2000B equation-of-equinoxes reference mismatch");
 
     const JulianDate matrixDate{2400000.5, 50123.9999};
     const auto matrixReduction               = EarthRotation(matrixDate, matrixDate).reduce();
     const Eigen::Matrix3d& gcrsToTrueEquinox = matrixReduction.gcrsToTrueEquinox;
-    requireNear(gcrsToTrueEquinox(0, 0), 0.9999995832776208280, 1e-12, "IAU 2000B bias-precession-nutation reference mismatch");
-    requireNear(gcrsToTrueEquinox(0, 1), 0.8372401264429654837e-3, 1e-14,
+    require_near(gcrsToTrueEquinox(0, 0), 0.9999995832776208280, 1e-12, "IAU 2000B bias-precession-nutation reference mismatch");
+    require_near(gcrsToTrueEquinox(0, 1), 0.8372401264429654837e-3, 1e-14,
                 "IAU 2000B bias-precession-nutation reference mismatch");
-    requireNear(gcrsToTrueEquinox(0, 2), 0.3639691681450271771e-3, 1e-14,
+    require_near(gcrsToTrueEquinox(0, 2), 0.3639691681450271771e-3, 1e-14,
                 "IAU 2000B bias-precession-nutation reference mismatch");
-    requireNear(gcrsToTrueEquinox(1, 0), -0.8372552234147137424e-3, 1e-14,
+    require_near(gcrsToTrueEquinox(1, 0), -0.8372552234147137424e-3, 1e-14,
                 "IAU 2000B bias-precession-nutation reference mismatch");
-    requireNear(gcrsToTrueEquinox(1, 1), 0.9999996486477686123, 1e-12, "IAU 2000B bias-precession-nutation reference mismatch");
-    requireNear(gcrsToTrueEquinox(1, 2), 0.4132832190946052890e-4, 1e-14,
+    require_near(gcrsToTrueEquinox(1, 1), 0.9999996486477686123, 1e-12, "IAU 2000B bias-precession-nutation reference mismatch");
+    require_near(gcrsToTrueEquinox(1, 2), 0.4132832190946052890e-4, 1e-14,
                 "IAU 2000B bias-precession-nutation reference mismatch");
-    requireNear(gcrsToTrueEquinox(2, 0), -0.3639344385341866407e-3, 1e-14,
+    require_near(gcrsToTrueEquinox(2, 0), -0.3639344385341866407e-3, 1e-14,
                 "IAU 2000B bias-precession-nutation reference mismatch");
-    requireNear(gcrsToTrueEquinox(2, 1), -0.4163303977421522785e-4, 1e-14,
+    require_near(gcrsToTrueEquinox(2, 1), -0.4163303977421522785e-4, 1e-14,
                 "IAU 2000B bias-precession-nutation reference mismatch");
-    requireNear(gcrsToTrueEquinox(2, 2), 0.9999999329092049734, 1e-12, "IAU 2000B bias-precession-nutation reference mismatch");
+    require_near(gcrsToTrueEquinox(2, 2), 0.9999999329092049734, 1e-12, "IAU 2000B bias-precession-nutation reference mismatch");
 
     const Eigen::Matrix3d& matrix = reduction.gcrsToItrs;
     require((matrix.transpose() * matrix - Eigen::Matrix3d::Identity()).norm() < 1e-12,
             "ECI-to-ECEF matrix must be orthogonal");
-    requireNear(matrix.determinant(), 1.0, 1e-12, "ECI-to-ECEF matrix must have unit determinant");
+    require_near(matrix.determinant(), 1.0, 1e-12, "ECI-to-ECEF matrix must have unit determinant");
     require((reduction.gcrsToItrsQuaternion.toPassiveMatrix() - matrix).norm() < 1e-12,
             "ECI-to-ECEF quaternion and matrix must agree");
 
     const JulianDate tt = JulianDate::fromJ2000Seconds(86400.0);
-    requireNear(tt.part1, 2451545.0, 0.0, "J2000-seconds date conversion must retain the split epoch");
-    requireNear(tt.part2, 1.0, 0.0, "J2000-seconds date conversion must convert seconds to days");
+    require_near(tt.part1, 2451545.0, 0.0, "J2000-seconds date conversion must retain the split epoch");
+    require_near(tt.part2, 1.0, 0.0, "J2000-seconds date conversion must convert seconds to days");
 
     bool rejectedNonFinite = false;
     try {
@@ -113,7 +113,7 @@ void testIau2000B() {
     require(rejectedNonFinite, "Non-finite polar motion must be rejected");
 }
 
-void testRK4Propagation() {
+void test_r_k4_propagation() {
     using aocs::simulation::Propagation;
     using aocs::simulation::SpacecraftState;
 
@@ -125,12 +125,12 @@ void testRK4Propagation() {
         return Eigen::Vector3d(-intermediate.position_eci_m);
     });
 
-    requireNear(state.position_eci_m.x(), std::cos(dt_sec), 1e-7, "RK4 harmonic oscillator position mismatch");
-    requireNear(state.velocity_eci_m_s.x(), -std::sin(dt_sec), 1e-7, "RK4 harmonic oscillator velocity mismatch");
-    requireNear(elapsedTime_s, dt_sec, 0.0, "RK4 propagation must advance elapsed simulation time");
+    require_near(state.position_eci_m.x(), std::cos(dt_sec), 1e-7, "RK4 harmonic oscillator position mismatch");
+    require_near(state.velocity_eci_m_s.x(), -std::sin(dt_sec), 1e-7, "RK4 harmonic oscillator velocity mismatch");
+    require_near(elapsedTime_s, dt_sec, 0.0, "RK4 propagation must advance elapsed simulation time");
 }
 
-void testGpsModelUsesConfiguredRtnAccuracy() {
+void test_gps_model_uses_configured_rtn_accuracy() {
     using aocs::simulation::Simulation;
     using aocs::simulation::SpacecraftState;
 
@@ -148,14 +148,14 @@ void testGpsModelUsesConfiguredRtnAccuracy() {
     const Eigen::SelfAdjointEigenSolver<Eigen::Matrix3d> positionEigenvalues(covariance.block<3, 3>(0, 0));
 
     require(positionEigenvalues.info() == Eigen::Success, "GPS position covariance must be symmetric and finite");
-    requireNear(positionEigenvalues.eigenvalues()(0), 4.0, 1e-10, "GPS covariance must use configured radial accuracy");
-    requireNear(positionEigenvalues.eigenvalues()(1), 9.0, 1e-10, "GPS covariance must use configured cross-track accuracy");
-    requireNear(positionEigenvalues.eigenvalues()(2), 100.0, 1e-10, "GPS covariance must use configured in-track accuracy");
+    require_near(positionEigenvalues.eigenvalues()(0), 4.0, 1e-10, "GPS covariance must use configured radial accuracy");
+    require_near(positionEigenvalues.eigenvalues()(1), 9.0, 1e-10, "GPS covariance must use configured cross-track accuracy");
+    require_near(positionEigenvalues.eigenvalues()(2), 100.0, 1e-10, "GPS covariance must use configured in-track accuracy");
     require((covariance.block<3, 3>(3, 3) - Eigen::Matrix3d::Identity()).norm() < 1e-5,
             "GPS velocity covariance must preserve the existing placeholder");
     require(measurement.has_new_GPS_measurement == 1, "GPS model must mark a sampled measurement as new");
-    requireNear(measurement.GPS_time_J2000_s, gpsTime_J2000_s, 0.0, "GPS measurement timestamp must use J2000 seconds");
-    requireNear(measurement.aocs_time_J2000_s, gpsTime_J2000_s, 0.0, "AOCS state time must use J2000 seconds");
+    require_near(measurement.GPS_time_J2000_s, gpsTime_J2000_s, 0.0, "GPS measurement timestamp must use J2000 seconds");
+    require_near(measurement.aocs_time_J2000_s, gpsTime_J2000_s, 0.0, "AOCS state time must use J2000 seconds");
     const Eigen::Vector3d measuredPositionEcef(measurement.GPS_position_ECEF_m[0], measurement.GPS_position_ECEF_m[1],
                                                measurement.GPS_position_ECEF_m[2]);
     const aocs::environment::JulianDate gpsTt = aocs::environment::JulianDate::fromJ2000Seconds(measurement.GPS_time_J2000_s);
@@ -168,11 +168,11 @@ void testGpsModelUsesConfiguredRtnAccuracy() {
     const Eigen::Vector3d positionEcefFk5 =
         getQuaternionECItoECEF(measurement.GPS_time_J2000_s).toRotationMatrix() * state.position_eci_m;
     const double reductionDifference_m = (positionEcefFk5 - gpsEciToEcef * state.position_eci_m).norm();
-    requireNear(reductionDifference_m, 0.0, 10.0,
+    require_near(reductionDifference_m, 0.0, 10.0,
                 "FK5 and IAU2000B reductions must agree within a small time-aligned frame error");
 }
 
-void testSensorFaultValidityIsSharedAndIntervalBounded() {
+void test_sensor_fault_validity_is_shared_and_interval_bounded() {
     using aocs::simulation::Simulation;
     using aocs::simulation::SpacecraftState;
 
@@ -199,14 +199,14 @@ void testSensorFaultValidityIsSharedAndIntervalBounded() {
     const SpacecraftState state{Eigen::Vector3d(7.0e6, 0.0, 0.0), Eigen::Vector3d(0.0, 7500.0, 0.0)};
     const sensorMessage invalidMeasurement = gps.measure(state, 110.0, 10.0);
     require(invalidMeasurement.has_new_GPS_measurement == 0, "An invalid GPS sample must not be published to GNC");
-    requireNear(invalidMeasurement.GPS_time_J2000_s, 110.0, 0.0, "Invalid GPS attempts must still carry a J2000 timestamp");
-    requireNear(invalidMeasurement.aocs_time_J2000_s, 110.0, 0.0,
+    require_near(invalidMeasurement.GPS_time_J2000_s, 110.0, 0.0, "Invalid GPS attempts must still carry a J2000 timestamp");
+    require_near(invalidMeasurement.aocs_time_J2000_s, 110.0, 0.0,
                 "Invalid GPS attempts must still carry the AOCS state time in J2000 seconds");
     require(gps.measure(state, 120.0, 20.0).has_new_GPS_measurement == 1,
             "GPS sampling must resume once the fault interval ends");
 }
 
-void testRtnProcessNoiseUsesOrthogonalConfiguredAxes() {
+void test_rtn_process_noise_uses_orthogonal_configured_axes() {
     using aocs::navigation::InertialStateEstimate;
     using aocs::navigation::OrbitDetermination;
     using aocs::navigation::OrbitDeterminationMethod;
@@ -223,11 +223,11 @@ void testRtnProcessNoiseUsesOrthogonalConfiguredAxes() {
 
     const Eigen::Matrix3d velocityCovariance = orbitDetermination.GetInertialStateEstimate().covariance.block<3, 3>(3, 3);
     for (Eigen::Index axis = 0; axis < 3; ++axis) {
-        requireNear(velocityCovariance(axis, axis), spectralDensityRTN(axis), 1e-12,
+        require_near(velocityCovariance(axis, axis), spectralDensityRTN(axis), 1e-12,
                     "RTN process noise must use the configured radial, transverse, and normal densities");
         for (Eigen::Index otherAxis = 0; otherAxis < 3; ++otherAxis) {
             if (axis != otherAxis) {
-                requireNear(velocityCovariance(axis, otherAxis), 0.0, 1e-12,
+                require_near(velocityCovariance(axis, otherAxis), 0.0, 1e-12,
                             "RTN process-noise axes must remain orthogonal for radial velocity");
             }
         }
@@ -236,15 +236,15 @@ void testRtnProcessNoiseUsesOrthogonalConfiguredAxes() {
 
 sensorMessage receivedSensorMessage;
 
-int captureSensorMessage(sharedMemoryMap& memory) {
+int capture_sensor_message(sharedMemoryMap& memory) {
     receivedSensorMessage = memory.simMemoryRegion.sensorData;
     return 0;
 }
 
-void testSharedMemoryGncTransport() {
+void test_shared_memory_gnc_transport() {
     const std::string name = "/aocs_ipc_test_" + std::to_string(static_cast<long long>(getpid()));
     SharedMemoryRegion region(name);
-    SharedMemoryGncTransport transport(region.data(), &captureSensorMessage);
+    SharedMemoryGncTransport transport(region.data(), &capture_sensor_message);
 
     sensorMessage input;
     input.GPS_position_ECEF_m         = {1.0, 2.0, 3.0};
@@ -258,13 +258,13 @@ void testSharedMemoryGncTransport() {
             "GNC entry point must receive the published GPS position");
     require(receivedSensorMessage.GPS_velocity_ECEF_m_s == input.GPS_velocity_ECEF_m_s,
             "GNC entry point must receive the published GPS velocity");
-    requireNear(receivedSensorMessage.GPS_time_J2000_s, input.GPS_time_J2000_s, 0.0,
+    require_near(receivedSensorMessage.GPS_time_J2000_s, input.GPS_time_J2000_s, 0.0,
                 "GNC entry point must receive the GPS timestamp in J2000 seconds");
-    requireNear(receivedSensorMessage.GPS_covariance_row_major[0], input.GPS_covariance_row_major[0], 0.0,
+    require_near(receivedSensorMessage.GPS_covariance_row_major[0], input.GPS_covariance_row_major[0], 0.0,
                 "GNC entry point must receive the GPS covariance");
 }
 
-void testSharedMemoryRegionRecoversStaleObject() {
+void test_shared_memory_region_recovers_stale_object() {
     const std::string name    = "/aocs_stale_shm_test_" + std::to_string(static_cast<long long>(getpid()));
     const int staleDescriptor = shm_open(name.c_str(), O_CREAT | O_EXCL | O_RDWR, 0600);
     require(staleDescriptor != -1, "Test must create a stale shared-memory object");
@@ -286,7 +286,7 @@ void testSharedMemoryRegionRecoversStaleObject() {
     require(missingDescriptor == -1 && errno == ENOENT, "Destroying the region must unlink its shared-memory object");
 }
 
-void testGncStateEstimatePublication() {
+void test_gnc_state_estimate_publication() {
     aocs::GNCExecutive executive = aocs::initializeGnc();
     sharedMemoryMap memory{};
     sensorMessage& input          = memory.simMemoryRegion.sensorData;
@@ -303,7 +303,7 @@ void testGncStateEstimatePublication() {
     require(aocs::runGncStep(executive, memory) == 0, "GNC step must publish its initial GPS-based estimate");
     const navigationMessage& estimate = memory.aocsMemoryRegion.navigationEstimate;
     require(estimate.valid == 1, "GNC must mark its published estimate valid");
-    requireNear(estimate.time_J2000_s, t_J2000_s, 1e-12, "Published estimate must use seconds since J2000");
+    require_near(estimate.time_J2000_s, t_J2000_s, 1e-12, "Published estimate must use seconds since J2000");
 
     const Eigen::Matrix3d ecefToEci = getQuaternionECEFtoECI(t_J2000_s).toRotationMatrix();
     const Eigen::Vector3d position_ecef(input.GPS_position_ECEF_m[0], input.GPS_position_ECEF_m[1],
@@ -326,9 +326,9 @@ void testGncStateEstimatePublication() {
     const Eigen::Matrix<double, 6, 6> expectedCovariance = ecefToEciState * covarianceEcef * ecefToEciState.transpose();
 
     for (std::size_t axis = 0; axis < 3; ++axis) {
-        requireNear(estimate.position_ECI_m[axis], expectedPosition(static_cast<Eigen::Index>(axis)), 1e-9,
+        require_near(estimate.position_ECI_m[axis], expectedPosition(static_cast<Eigen::Index>(axis)), 1e-9,
                     "Published position must be converted from ECEF to ECI");
-        requireNear(estimate.velocity_ECI_m_s[axis], expectedVelocity(static_cast<Eigen::Index>(axis)), 1e-12,
+        require_near(estimate.velocity_ECI_m_s[axis], expectedVelocity(static_cast<Eigen::Index>(axis)), 1e-12,
                     "Published velocity must include Earth-rotation conversion");
     }
     const Eigen::Map<const Eigen::Matrix<double, 6, 6, Eigen::RowMajor>> publishedCovariance(
@@ -339,7 +339,7 @@ void testGncStateEstimatePublication() {
     input.has_new_GPS_measurement = 0;
     input.aocs_time_J2000_s       = t_J2000_s + 0.1;
     require(aocs::runGncStep(executive, memory) == 0, "GNC must propagate between GPS measurements");
-    requireNear(estimate.time_J2000_s, t_J2000_s + 0.1, 1e-12, "GNC must propagate its estimate at the AOCS timestep");
+    require_near(estimate.time_J2000_s, t_J2000_s + 0.1, 1e-12, "GNC must propagate its estimate at the AOCS timestep");
     const Eigen::Vector3d propagatedPosition(estimate.position_ECI_m[0], estimate.position_ECI_m[1],
                                              estimate.position_ECI_m[2]);
     require((propagatedPosition - expectedPosition).norm() > 1.0, "GNC must propagate position between GPS updates");
@@ -367,15 +367,15 @@ void testGncStateEstimatePublication() {
 
 int main() {
     try {
-        testQuaternion();
-        testIau2000B();
-        testRK4Propagation();
-        testGpsModelUsesConfiguredRtnAccuracy();
-        testSensorFaultValidityIsSharedAndIntervalBounded();
-        testRtnProcessNoiseUsesOrthogonalConfiguredAxes();
-        testSharedMemoryGncTransport();
-        testSharedMemoryRegionRecoversStaleObject();
-        testGncStateEstimatePublication();
+        test_quaternion();
+        test_iau2000_b();
+        test_r_k4_propagation();
+        test_gps_model_uses_configured_rtn_accuracy();
+        test_sensor_fault_validity_is_shared_and_interval_bounded();
+        test_rtn_process_noise_uses_orthogonal_configured_axes();
+        test_shared_memory_gnc_transport();
+        test_shared_memory_region_recovers_stale_object();
+        test_gnc_state_estimate_publication();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

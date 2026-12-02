@@ -16,6 +16,15 @@ struct GPS_SensorMsg {
     bool isValid                                                 = false;
 };
 
+/*
+* @brief GPS sensor class.
+* This class represents a GPS sensor mounted on the spacecraft.
+* Contains:
+* - GPS sensor configuration including rate, accuracy, and random seed
+* - Methods to measure position and velocity in ECI frame
+* - Noise generation for realistic sensor measurements TODO: Implement more advanced noise and bias generation using MEO constellation (simple propagation)
+*/
+
 class GPS_Sensor : public Sensor {
   public:
     struct GPSConfig : Sensor::SensorConfig {

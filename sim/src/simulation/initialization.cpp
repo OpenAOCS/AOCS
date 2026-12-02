@@ -26,7 +26,7 @@ std::string trim(std::string value) {
     return first < last ? std::string(first, last) : std::string();
 }
 
-double parseScenarioNumber(const std::map<std::string, std::string>& fields, const char* name) {
+double parse_scenario_number(const std::map<std::string, std::string>& fields, const char* name) {
     const auto field = fields.find(name);
     if (field == fields.end()) { throw std::invalid_argument(std::string("Scenario event is missing ") + name); }
 
@@ -38,7 +38,7 @@ double parseScenarioNumber(const std::map<std::string, std::string>& fields, con
     return value;
 }
 
-SensorEvent parseScenarioEvent(const std::map<std::string, std::string>& fields) {
+SensorEvent parse_scenario_event(const std::map<std::string, std::string>& fields) {
     const auto requiredField = [&fields](const char* name) -> const std::string& {
         const auto field = fields.find(name);
         if (field == fields.end()) { throw std::invalid_argument(std::string("Scenario event is missing ") + name); }
@@ -69,15 +69,15 @@ SensorEvent parseScenarioEvent(const std::map<std::string, std::string>& fields)
         throw std::invalid_argument("Scenario fault_type must be 'invalid' or 'valid'");
     }
 
-    const double startTime_s = parseScenarioNumber(fields, "simulation_time");
-    const double duration_s  = parseScenarioNumber(fields, "duration");
+    const double startTime_s = parse_scenario_number(fields, "simulation_time");
+    const double duration_s  = parse_scenario_number(fields, "duration");
     if (startTime_s < 0.0 || duration_s <= 0.0 || !std::isfinite(startTime_s + duration_s)) {
         throw std::invalid_argument("Scenario event time must be non-negative with positive duration");
     }
     return {sensor, SensorEventType::fault, validity, startTime_s, startTime_s + duration_s};
 }
 
-std::vector<SensorEvent> loadScenarioEvents(const std::string& scenarioName) {
+std::vector<SensorEvent> load_scenario_events(const std::string& scenarioName) {
     if (scenarioName.empty() || !std::all_of(scenarioName.begin(), scenarioName.end(), [](unsigned char character) {
             return std::isalnum(character) || character == '_' || character == '-';
         })) {
@@ -100,7 +100,7 @@ std::vector<SensorEvent> loadScenarioEvents(const std::string& scenarioName) {
     std::vector<SensorEvent> events;
     const auto finishEvent = [&] {
         if (!fields.empty()) {
-            events.push_back(parseScenarioEvent(fields));
+            events.push_back(parse_scenario_event(fields));
             fields.clear();
         }
     };
@@ -152,14 +152,14 @@ std::vector<SensorEvent> loadScenarioEvents(const std::string& scenarioName) {
     return events;
 }
 
-Simulation::Config readConfiguration(const Json::Value& document) {
+Simulation::Config read_configuration(const Json::Value& document) {
     Simulation::Config config;
 
     const Json::Value simulation = requireMember(document, "simulation", "config");
     if (simulation.isMember("scenario_config")) {
         const Json::Value& scenarioName = simulation["scenario_config"];
         if (!scenarioName.isString()) { throw std::invalid_argument("simulation.scenario_config must be a string"); }
-        config.sensors.events = loadScenarioEvents(scenarioName.asString());
+        config.sensors.events = load_scenario_events(scenarioName.asString());
     }
     const Json::Value initialConditions       = requireMember(simulation, "initial_conditions", "simulation");
     config.initialConditions.position_eci_m   = readVector3(initialConditions, "r0_sc_eci_m", "simulation.initial_conditions");
@@ -196,7 +196,7 @@ Simulation::Config readConfiguration(const Json::Value& document) {
     return config;
 }
 
-Json::Value loadConfiguration() {
+Json::Value load_configuration() {
     std::ifstream configFile("config.json");
     if (!configFile) {
         configFile.clear();
@@ -214,7 +214,7 @@ Json::Value loadConfiguration() {
 
 std::unique_ptr<Simulation> initializeSimulation() {
     try {
-        auto simulation        = std::make_unique<Simulation>(readConfiguration(loadConfiguration()));
+        auto simulation        = std::make_unique<Simulation>(read_configuration(load_configuration()));
         simulation->outputFile = std::make_unique<data::FileWriter>("output.tsfile");
         return simulation;
     } catch (const std::exception& error) {

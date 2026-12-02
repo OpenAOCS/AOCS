@@ -6,7 +6,7 @@
 namespace py = pybind11;
 
 py::array_t<double>
-convertIJKToKeplerianSeries(const py::array_t<double, py::array::c_style | py::array::forcecast>& positions,
+convert_ijk_to_keplerian_series(const py::array_t<double, py::array::c_style | py::array::forcecast>& positions,
                             const py::array_t<double, py::array::c_style | py::array::forcecast>& velocities) {
     if (positions.ndim() != 2 || positions.shape(1) != 3 || velocities.ndim() != 2 || velocities.shape(1) != 3) {
         throw std::invalid_argument("positions and velocities must both have shape (N, 3)");
@@ -43,7 +43,7 @@ convertIJKToKeplerianSeries(const py::array_t<double, py::array::c_style | py::a
 
 PYBIND11_MODULE(aocs_orbit, module) {
     module.doc() = "Bindings for AOCS orbital mechanics";
-    module.def("convert_ijk_to_keplerian_series", &convertIJKToKeplerianSeries, py::arg("positions_eci_m"),
+    module.def("convert_ijk_to_keplerian_series", &convert_ijk_to_keplerian_series, py::arg("positions_eci_m"),
                py::arg("velocities_eci_m_s"),
                "Convert matching arrays of ECI position and velocity vectors. "
                "Returns columns [sma_m, eccentricity, inclination_rad, raan_rad, "

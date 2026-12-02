@@ -63,32 +63,32 @@ const std::vector<common::ColumnSchema>& columns() {
     return tableColumns;
 }
 
-std::vector<std::string> columnNames() {
+std::vector<std::string> column_names() {
     std::vector<std::string> result;
     result.reserve(columns().size());
     for (const common::ColumnSchema& column : columns()) { result.push_back(column.get_column_name()); }
     return result;
 }
 
-std::vector<common::TSDataType> columnTypes() {
+std::vector<common::TSDataType> column_types() {
     std::vector<common::TSDataType> result;
     result.reserve(columns().size());
     for (const common::ColumnSchema& column : columns()) { result.push_back(column.get_data_type()); }
     return result;
 }
 
-std::vector<common::ColumnCategory> columnCategories() {
+std::vector<common::ColumnCategory> column_categories() {
     std::vector<common::ColumnCategory> result;
     result.reserve(columns().size());
     for (const common::ColumnSchema& column : columns()) { result.push_back(column.get_column_category()); }
     return result;
 }
 
-void requireSuccess(int code, const std::string& action) {
+void require_success(int code, const std::string& action) {
     if (code != 0) { throw std::runtime_error(action + " failed with TsFile error code " + std::to_string(code)); }
 }
 
-std::int64_t toUnixTimestampNanoseconds(double epoch_J2000_s, double elapsedTime_s) {
+std::int64_t to_unix_timestamp_nanoseconds(double epoch_J2000_s, double elapsedTime_s) {
     const long double timestamp_ns = (SimConstants::kUnixSecondsAtJ2000 + static_cast<long double>(epoch_J2000_s) +
                                       static_cast<long double>(elapsedTime_s)) *
                                      SimConstants::kNanosecondsPerSecond;
@@ -106,22 +106,22 @@ std::int64_t toUnixTimestampNanoseconds(double epoch_J2000_s, double elapsedTime
 struct FileWriter::Impl {
     explicit Impl(const std::string& path)
         : tableSchema(kTableName, columns()),
-          tablet(kTableName, columnNames(), columnTypes(), columnCategories(), kBatchRowCount) {
+          tablet(kTableName, column_names(), column_types(), column_categories(), kBatchRowCount) {
         int flags = O_WRONLY | O_CREAT | O_TRUNC;
 #ifdef _WIN32
         flags |= O_BINARY;
 #endif
-        requireSuccess(file.create(path, flags, 0666), "Create TsFile");
+        require_success(file.create(path, flags, 0666), "Create TsFile");
         writer = std::make_unique<storage::TsFileTableWriter>(&file, &tableSchema);
-        requireSuccess(writer->get_error(), "Initialize TsFile writer");
+        require_success(writer->get_error(), "Initialize TsFile writer");
     }
 
-    void writeState(double epoch_J2000_s, double elapsedTime_s, const Eigen::Vector3d& position_eci_m,
+    void write_state(double epoch_J2000_s, double elapsedTime_s, const Eigen::Vector3d& position_eci_m,
                     const Eigen::Vector3d& velocity_eci_m_s, const sensorMessage& sensors, const navigationMessage& estimate) {
         if (closed) { throw std::logic_error("Cannot write to a closed TsFile"); }
 
         const std::uint32_t row = rowCount;
-        requireSuccess(tablet.add_timestamp(row, toUnixTimestampNanoseconds(epoch_J2000_s, elapsedTime_s)),
+        require_success(tablet.add_timestamp(row, to_unix_timestamp_nanoseconds(epoch_J2000_s, elapsedTime_s)),
                        "Write TsFile timestamp");
 
         const auto addValue = [this, row](const std::string& column, auto value) {
@@ -174,7 +174,7 @@ struct FileWriter::Impl {
         }
 
         ++rowCount;
-        if (rowCount == kBatchRowCount) { flushBatch(); }
+        if (rowCount == kBatchRowCount) { flush_batch(); }
     }
 
     int close() {
@@ -192,8 +192,8 @@ struct FileWriter::Impl {
     }
 
   private:
-    void flushBatch() {
-        requireSuccess(writer->write_table(tablet), "Write TsFile batch");
+    void flush_batch() {
+        require_success(writer->write_table(tablet), "Write TsFile batch");
         tablet.reset();
         rowCount = 0;
     }
@@ -208,7 +208,7 @@ struct FileWriter::Impl {
 };
 
 FileWriter::FileWriter(const std::string& path) {
-    requireSuccess(storage::libtsfile_init(), "Initialize TsFile library");
+    require_success(storage::libtsfile_init(), "Initialize TsFile library");
     try {
         impl_ = std::make_unique<Impl>(path);
     } catch (const std::exception&) {
@@ -228,9 +228,9 @@ FileWriter::~FileWriter() {
 void FileWriter::writeState(double epoch_J2000_s, double elapsedTime_s, const Eigen::Vector3d& position_eci_m,
                             const Eigen::Vector3d& velocity_eci_m_s, const sensorMessage& sensors,
                             const navigationMessage& estimate) {
-    impl_->writeState(epoch_J2000_s, elapsedTime_s, position_eci_m, velocity_eci_m_s, sensors, estimate);
+    impl_->write_state(epoch_J2000_s, elapsedTime_s, position_eci_m, velocity_eci_m_s, sensors, estimate);
 }
 
-void FileWriter::close() { requireSuccess(impl_->close(), "Finalize TsFile"); }
+void FileWriter::close() { require_success(impl_->close(), "Finalize TsFile"); }
 
 } // namespace aocs::simulation::data

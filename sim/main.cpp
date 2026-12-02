@@ -12,7 +12,7 @@
 
 namespace {
 
-int runAOCSLoop(GncTransport& transport, const sensorMessage& sensors) { return transport.exchange(sensors); }
+int run_aocs_loop(GncTransport& transport, const sensorMessage& sensors) { return transport.exchange(sensors); }
 
 } // namespace
 
@@ -46,7 +46,7 @@ int main() {
                     latestGpsMeasurement.has_new_GPS_measurement = 0;
                     latestGpsMeasurement.aocs_time_J2000_s       = simulation->epoch_J2000_s + simulation->elapsedTime_s;
                 }
-                if (runAOCSLoop(transport, latestGpsMeasurement) != 0) {
+                if (run_aocs_loop(transport, latestGpsMeasurement) != 0) {
                     std::cerr << "GNC loop reported a failure\n";
                     return 1;
                 }

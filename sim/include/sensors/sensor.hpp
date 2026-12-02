@@ -6,6 +6,16 @@
 
 #include <vector>
 
+/*
+* @brief Base class for all simulated sensors.
+* This base sensor class provides the shared interface for all sensors which may be mounted on the spacecraft.
+* Contains:
+* - Sensor common configuration including position, orientation, and type
+* - List of sensor events (passed in constructor)
+* - Methods to check sensor validity and retrieve its position and orientation
+* 
+*/
+
 class Sensor {
   public:
     struct SensorConfig {

@@ -16,7 +16,7 @@ namespace {
 
 constexpr std::size_t kTelemetryLineCount = 7;
 
-std::string renderTelemetry(const Simulation& simulation, bool useColor) {
+std::string render_telemetry(const Simulation& simulation, bool useColor) {
     const orbitalElements elements =
         IJKKeplerian::convert_ijk_to_keplerian(simulation.state.position_eci_m, simulation.state.velocity_eci_m_s);
     const double progress          = std::clamp(simulation.elapsedTime_s / simulation.simulationLength_s, 0.0, 1.0);
@@ -59,7 +59,7 @@ void publishTelemetry(const Simulation& simulation, bool interactive, bool& hasD
     if (!interactive && simulation.running) { return; }
 
     if (interactive && hasDrawnTelemetry) { std::cout << "\033[" << kTelemetryLineCount << 'A'; }
-    std::istringstream lines(renderTelemetry(simulation, interactive));
+    std::istringstream lines(render_telemetry(simulation, interactive));
     std::string line;
     while (std::getline(lines, line)) {
         if (interactive) { std::cout << "\r\033[2K"; }

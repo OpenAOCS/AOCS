@@ -12,7 +12,7 @@
 namespace aocs::simulation {
 namespace {
 
-std::uint64_t intervalSteps(double fasterRate_Hz, double slowerRate_Hz, const char* errorMessage) {
+std::uint64_t interval_steps(double fasterRate_Hz, double slowerRate_Hz, const char* errorMessage) {
     if (!std::isfinite(fasterRate_Hz) || !std::isfinite(slowerRate_Hz) || fasterRate_Hz <= 0.0 || slowerRate_Hz <= 0.0) {
         throw std::invalid_argument("Simulation rates must be finite and positive");
     }
@@ -45,11 +45,11 @@ Simulation::Simulation(const Config& config)
     if (!std::isfinite(dt_sec) || dt_sec <= 0.0) {
         throw std::invalid_argument("True-state rate must produce a positive finite timestep");
     }
-    aocsIntervalSteps                   = intervalSteps(config.timing.trueStateRate_Hz, config.timing.aocsRate_Hz,
+    aocsIntervalSteps                   = interval_steps(config.timing.trueStateRate_Hz, config.timing.aocsRate_Hz,
                                                         "True-state rate must be an integer multiple of the AOCS rate");
-    logIntervalSteps                    = intervalSteps(config.timing.trueStateRate_Hz, config.timing.logRate_Hz,
+    logIntervalSteps                    = interval_steps(config.timing.trueStateRate_Hz, config.timing.logRate_Hz,
                                                         "True-state rate must be an integer multiple of the log rate");
-    gpsSampleIntervalSteps              = intervalSteps(config.timing.aocsRate_Hz, sensors.gps.rate_Hz(),
+    gpsSampleIntervalSteps              = interval_steps(config.timing.aocsRate_Hz, sensors.gps.rate_Hz(),
                                                         "AOCS rate must be an integer multiple of the GPS rate");
 
     const double initialRadius_m        = state.position_eci_m.norm();
