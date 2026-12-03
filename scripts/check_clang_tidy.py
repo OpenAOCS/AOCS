@@ -75,13 +75,12 @@ def main() -> int:
             str(build_dir),
             "-config-file",
             str(config_path),
-            "-source-filter",
-            source_filter,
             "-header-filter",
             header_filter,
             "-j",
             str(jobs),
             "-quiet",
+            source_filter,
         ]
         if args.fix:
             command.append("-fix")
