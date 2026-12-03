@@ -49,7 +49,7 @@ Simulation::Simulation(const Config& config)
                                                         "True-state rate must be an integer multiple of the AOCS rate");
     logIntervalSteps                    = interval_steps(config.timing.trueStateRate_Hz, config.timing.logRate_Hz,
                                                         "True-state rate must be an integer multiple of the log rate");
-    gpsSampleIntervalSteps              = interval_steps(config.timing.aocsRate_Hz, sensors.gps.rate_Hz(),
+    gpsSampleIntervalSteps              = interval_steps(config.timing.aocsRate_Hz, sensors.gps.rate_hz(),
                                                         "AOCS rate must be an integer multiple of the GPS rate");
 
     const double initialRadius_m        = state.position_eci_m.norm();
@@ -75,12 +75,12 @@ Simulation::Simulation(const Config& config)
 
 Simulation::~Simulation() = default;
 
-void Simulation::Step() {
+void Simulation::step() {
     propagation_.propagate(
         state, elapsedTime_s, dt_sec, [this](const SpacecraftState& intermediate, double elapsedTime_s) -> Eigen::Vector3d {
             // Attitude is not modeled yet, so actuator body axes are ECI-aligned.
             const Eigen::Vector3d netForceEci_N =
-                environment.computeForceEci(intermediate, epoch_J2000_s, elapsedTime_s, mass_kg) + actuators.netForceBody_N;
+                environment.compute_force_eci(intermediate, epoch_J2000_s, elapsedTime_s, mass_kg) + actuators.netForceBody_N;
             const Eigen::Vector3d momentumRateEci_N = netForceEci_N;
             return momentumRateEci_N / mass_kg;
         });

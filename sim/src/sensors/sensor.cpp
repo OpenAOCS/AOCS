@@ -9,14 +9,14 @@ Sensor::Sensor(const SensorConfig& config, const std::vector<SensorEvent>& event
             event.t_eventStart_sim_s < 0.0 || event.t_eventEnd_sim_s <= event.t_eventStart_sim_s) {
             throw std::invalid_argument("Sensor events must have finite, increasing simulation times");
         }
-        if (event.type != SensorEventType::fault) { throw std::invalid_argument("Unsupported sensor event type"); }
-        if (event.valid != SensorEventValid::Valid && event.valid != SensorEventValid::Invalid) {
+        if (event.type != E_SENSOR_EVENT_TYPE::E_FAULT) { throw std::invalid_argument("Unsupported sensor event type"); }
+        if (event.valid != E_SENSOR_EVENT_VALID::E_VALID && event.valid != E_SENSOR_EVENT_VALID::E_INVALID) {
             throw std::invalid_argument("Unsupported sensor event validity");
         }
     }
 }
 
-bool Sensor::isValidAt(double simulationTime_s) const {
+bool Sensor::is_valid_at(double simulationTime_s) const {
     if (!std::isfinite(simulationTime_s) || simulationTime_s < 0.0) {
         throw std::invalid_argument("Sensor simulation time must be finite and non-negative");
     }
@@ -29,5 +29,5 @@ bool Sensor::isValidAt(double simulationTime_s) const {
             activeEvent = &event;
         }
     }
-    return !activeEvent || activeEvent->valid == SensorEventValid::Valid;
+    return !activeEvent || activeEvent->valid == E_SENSOR_EVENT_VALID::E_VALID;
 }

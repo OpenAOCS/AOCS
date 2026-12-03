@@ -38,9 +38,9 @@ class Propagation {
             }
 
             const StateDerivative k1 = evaluate(state, time_s, acceleration);
-            const StateDerivative k2 = evaluate(offsetState(state, k1, 0.5 * dt_sec), time_s + 0.5 * dt_sec, acceleration);
-            const StateDerivative k3 = evaluate(offsetState(state, k2, 0.5 * dt_sec), time_s + 0.5 * dt_sec, acceleration);
-            const StateDerivative k4 = evaluate(offsetState(state, k3, dt_sec), time_s + dt_sec, acceleration);
+            const StateDerivative k2 = evaluate(offset_state(state, k1, 0.5 * dt_sec), time_s + 0.5 * dt_sec, acceleration);
+            const StateDerivative k3 = evaluate(offset_state(state, k2, 0.5 * dt_sec), time_s + 0.5 * dt_sec, acceleration);
+            const StateDerivative k4 = evaluate(offset_state(state, k3, dt_sec), time_s + dt_sec, acceleration);
 
             const double scale       = dt_sec / 6.0;
             SpacecraftState nextState{state.position_eci_m + scale * (k1.positionRate + 2.0 * k2.positionRate +
@@ -59,7 +59,7 @@ class Propagation {
             Eigen::Vector3d velocityRate;
         };
 
-        static SpacecraftState offsetState(const SpacecraftState& state, const StateDerivative& derivative, double scale) {
+        static SpacecraftState offset_state(const SpacecraftState& state, const StateDerivative& derivative, double scale) {
             return {state.position_eci_m + scale * derivative.positionRate,
                     state.velocity_eci_m_s + scale * derivative.velocityRate};
         }
@@ -83,7 +83,7 @@ class Simulation {
     class Environment {
       public:
         struct Config {
-            GravityModel gravityModel    = GravityModel::E_PointMass;
+            E_GRAVITY_MODEL gravityModel    = E_GRAVITY_MODEL::E_POINTMASS;
             std::uint32_t gravityDegree  = 0;
             std::uint32_t gravityOrder   = 0;
             std::string coefficientsPath = "data/earth_gravity/emg2008_coefficients.bin";
@@ -91,7 +91,7 @@ class Simulation {
 
         explicit Environment(const Config& config);
 
-        Eigen::Vector3d computeForceEci(const SpacecraftState& state, double epoch_J2000_s, double elapsedTime_s,
+        Eigen::Vector3d compute_force_eci(const SpacecraftState& state, double epoch_J2000_s, double elapsedTime_s,
                                         double mass_kg) const;
 
       private:
@@ -104,16 +104,16 @@ class Simulation {
       public:
         class GPS {
           public:
-            using Config = GPS_Sensor::Config;
+            using Config = GPSSensor::Config;
 
             GPS(const Config& config, const std::vector<SensorEvent>& events = {});
 
             sensorMessage measure(const SpacecraftState& state, double epoch_J2000_s, double simulationTime_s);
 
-            double rate_Hz() const { return model_.rate_Hz(); }
+            double rate_hz() const { return model_.rate_hz(); }
 
           private:
-            GPS_Sensor model_;
+            GPSSensor model_;
         };
 
         struct Config {
@@ -162,7 +162,7 @@ class Simulation {
     explicit Simulation(const Config& config);
     ~Simulation();
 
-    void Step();
+    void step();
 
     SpacecraftState state;
     double epoch_J2000_s                 = 0.0;

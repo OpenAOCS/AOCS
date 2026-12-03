@@ -6,7 +6,7 @@
 #include <cmath>
 #include <stdexcept>
 
-GPS_Sensor::GPS_Sensor(const GPSConfig& config, const std::vector<SensorEvent>& events)
+GPSSensor::GPSSensor(const GPSConfig& config, const std::vector<SensorEvent>& events)
     : Sensor(config, events), config_(config), noise_matrix_(noise_, config.randomSeed) {
     const Eigen::Vector3d accuracy(config_.radialAccuracy_m, config_.inTrackAccuracy_m, config_.crossTrackAccuracy_m);
     if (!std::isfinite(config_.rate_Hz) || config_.rate_Hz <= 0.0 || !accuracy.allFinite() || (accuracy.array() <= 0.0).any() ||
@@ -15,7 +15,7 @@ GPS_Sensor::GPS_Sensor(const GPSConfig& config, const std::vector<SensorEvent>& 
     }
 }
 
-GPS_SensorMsg GPS_Sensor::measure(const Eigen::Vector3d& position_eci_m, const Eigen::Vector3d& velocity_eci_m_s,
+GPSSensorMsg GPSSensor::measure(const Eigen::Vector3d& position_eci_m, const Eigen::Vector3d& velocity_eci_m_s,
                                   double t_J2000_s, double simulationTime_s) {
     const Eigen::Vector3d angularMomentum = position_eci_m.cross(velocity_eci_m_s);
     const double positionSquared          = position_eci_m.squaredNorm();
@@ -25,13 +25,13 @@ GPS_SensorMsg GPS_Sensor::measure(const Eigen::Vector3d& position_eci_m, const E
         angularMomentumSquared == 0.0) {
         throw std::invalid_argument("GPS measurement requires a finite non-degenerate spacecraft state");
     }
-    GPS_SensorMsg message;
-    message.isValid = isValidAt(simulationTime_s);
+    GPSSensorMsg message;
+    message.isValid = is_valid_at(simulationTime_s);
     if (!message.isValid) { return message; }
 
-    const aocs::environment::JulianDate tt = aocs::environment::JulianDate::fromJ2000Seconds(t_J2000_s);
+    const aocs::environment::JulianDate tt = aocs::environment::JulianDate::from_j2000_sec(t_J2000_s);
     const aocs::environment::JulianDate ut1 =
-        aocs::environment::JulianDate::fromJ2000Seconds(t_J2000_s + SimConstants::kTTtoUT1Offset_s);
+        aocs::environment::JulianDate::from_j2000_sec(t_J2000_s + SimConstants::kTTtoUT1Offset_s);
     const Eigen::Matrix3d eciToEcef = aocs::environment::EarthRotation(tt, ut1).reduce().gcrsToItrs;
     const Eigen::Vector3d earthAngularVelocity_ecef_rad_s(0.0, 0.0, SimConstants::kEarthAngularRate);
     const Eigen::Vector3d radialDirection_eci  = position_eci_m.normalized();

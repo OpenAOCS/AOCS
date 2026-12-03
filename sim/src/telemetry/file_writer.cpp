@@ -225,7 +225,7 @@ FileWriter::~FileWriter() {
     storage::libtsfile_destroy();
 }
 
-void FileWriter::writeState(double epoch_J2000_s, double elapsedTime_s, const Eigen::Vector3d& position_eci_m,
+void FileWriter::write_state(double epoch_J2000_s, double elapsedTime_s, const Eigen::Vector3d& position_eci_m,
                             const Eigen::Vector3d& velocity_eci_m_s, const sensorMessage& sensors,
                             const navigationMessage& estimate) {
     impl_->write_state(epoch_J2000_s, elapsedTime_s, position_eci_m, velocity_eci_m_s, sensors, estimate);

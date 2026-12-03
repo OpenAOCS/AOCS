@@ -17,7 +17,7 @@ int run_aocs_loop(GncTransport& transport, const sensorMessage& sensors) { retur
 } // namespace
 
 int main() {
-    std::unique_ptr<aocs::simulation::Simulation> simulation = aocs::simulation::initializeSimulation();
+    std::unique_ptr<aocs::simulation::Simulation> simulation = aocs::simulation::initialize_simulation();
     if (!simulation) { return 1; }
 
     try {
@@ -30,13 +30,13 @@ int main() {
         bool hasDrawnTelemetry   = false;
         simulation->sim_start    = std::chrono::steady_clock::now();
         auto lastTelemetryUpdate = simulation->sim_start;
-        aocs::simulation::data::publishTelemetry(*simulation, interactive, hasDrawnTelemetry);
+        aocs::simulation::data::publish_telemetry(*simulation, interactive, hasDrawnTelemetry);
         sensorMessage latestGpsMeasurement;
         navigationMessage latestNavigationEstimate{};
         std::uint64_t trueStateStep = 0;
         std::uint64_t aocsStep      = 0;
         while (simulation->running) {
-            simulation->Step();
+            simulation->step();
             ++trueStateStep;
             if (trueStateStep % simulation->aocsIntervalSteps == 0) {
                 if (aocsStep % simulation->gpsSampleIntervalSteps == 0) {
@@ -59,19 +59,19 @@ int main() {
             }
 
             if (latestNavigationEstimate.valid != 0 && trueStateStep % simulation->logIntervalSteps == 0) {
-                simulation->outputFile->writeState(simulation->epoch_J2000_s, simulation->elapsedTime_s,
+                simulation->outputFile->write_state(simulation->epoch_J2000_s, simulation->elapsedTime_s,
                                                    simulation->state.position_eci_m, simulation->state.velocity_eci_m_s,
                                                    latestGpsMeasurement, latestNavigationEstimate);
             }
 
             const auto now = std::chrono::steady_clock::now();
             if (now - lastTelemetryUpdate >= std::chrono::milliseconds(100)) {
-                aocs::simulation::data::publishTelemetry(*simulation, interactive, hasDrawnTelemetry);
+                aocs::simulation::data::publish_telemetry(*simulation, interactive, hasDrawnTelemetry);
                 lastTelemetryUpdate = now;
             }
             if (simulation->elapsedTime_s >= simulation->simulationLength_s) { simulation->running = false; }
         }
-        aocs::simulation::data::publishTelemetry(*simulation, interactive, hasDrawnTelemetry);
+        aocs::simulation::data::publish_telemetry(*simulation, interactive, hasDrawnTelemetry);
         simulation->outputFile->close();
     } catch (const std::exception& error) {
         std::cerr << "Simulation runtime failure: " << error.what() << '\n';

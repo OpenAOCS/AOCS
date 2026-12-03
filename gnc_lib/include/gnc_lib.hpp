@@ -6,7 +6,7 @@
 
 namespace aocs {
 
-enum class GNCState { AwaitingNavigationInitialization, Operational };
+enum class GNCState : uint8_t { AwaitingNavigationInitialization, Operational };
 
 class GNCStateMachine {
   public:

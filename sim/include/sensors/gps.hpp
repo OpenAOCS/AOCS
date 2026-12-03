@@ -8,7 +8,7 @@
 #include <cstdint>
 #include <vector>
 
-struct GPS_SensorMsg {
+struct GPSSensorMsg {
     double t_J2000_s                                             = 0.0;
     Eigen::Vector3d r_sc_ecef_m                                  = Eigen::Vector3d::Zero();
     Eigen::Vector3d v_sc_ecef_m_s                                = Eigen::Vector3d::Zero();
@@ -25,7 +25,7 @@ struct GPS_SensorMsg {
 * - Noise generation for realistic sensor measurements TODO: Implement more advanced noise and bias generation using MEO constellation (simple propagation)
 */
 
-class GPS_Sensor : public Sensor {
+class GPSSensor : public Sensor {
   public:
     struct GPSConfig : Sensor::SensorConfig {
         double rate_Hz              = 0.0;
@@ -34,15 +34,15 @@ class GPS_Sensor : public Sensor {
         double crossTrackAccuracy_m = 0.0;
         std::uint64_t randomSeed    = 1;
 
-        GPSConfig() { sensor_ = SensorEventSensor::GPS; }
+        GPSConfig() { sensor_ = E_SENSOR_EVENT_SENSOR::E_GPS; }
     };
     using Config = GPSConfig;
 
-    GPS_Sensor(const GPSConfig& config, const std::vector<SensorEvent>& events);
+    GPSSensor(const GPSConfig& config, const std::vector<SensorEvent>& events);
 
-    double rate_Hz() const { return config_.rate_Hz; }
+    double rate_hz() const { return config_.rate_Hz; }
 
-    GPS_SensorMsg measure(const Eigen::Vector3d& position_eci_m, const Eigen::Vector3d& velocity_eci_m_s, double t_J2000_s,
+    GPSSensorMsg measure(const Eigen::Vector3d& position_eci_m, const Eigen::Vector3d& velocity_eci_m_s, double t_J2000_s,
                           double simulationTime_s);
 
   private:

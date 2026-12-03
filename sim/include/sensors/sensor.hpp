@@ -21,16 +21,16 @@ class Sensor {
     struct SensorConfig {
         Eigen::Vector3d position_               = Eigen::Vector3d::Zero();
         Eigen::Matrix3d dcm_sensor_sf_wrt_bf_bf = Eigen::Matrix3d::Identity(); // DCM from sensor frame to body frame
-        SensorEventSensor sensor_               = SensorEventSensor::GPS;
+        E_SENSOR_EVENT_SENSOR sensor_               = E_SENSOR_EVENT_SENSOR::E_GPS;
     };
 
     Sensor(const Sensor::SensorConfig& config, const std::vector<SensorEvent>& events);
     virtual ~Sensor() = default;
 
-    bool isValidAt(double simulationTime_s) const;
+    bool is_valid_at(double simulationTime_s) const;
 
-    Eigen::Vector3d getPosition() const { return config_.position_; }
-    Eigen::Matrix3d getDCMSensorSFwrtBFbf() const { return config_.dcm_sensor_sf_wrt_bf_bf; }
+    Eigen::Vector3d get_position() const { return config_.position_; }
+    Eigen::Matrix3d get_dcm_sensor_sf_wrt_bf_bf() const { return config_.dcm_sensor_sf_wrt_bf_bf; }
 
   private:
     const Sensor::SensorConfig& config_;

@@ -47,24 +47,24 @@ SensorEvent parse_scenario_event(const std::map<std::string, std::string>& field
 
     if (requiredField("type") != "sensor_fault") { throw std::invalid_argument("Unsupported scenario event type"); }
 
-    SensorEventSensor sensor;
+    E_SENSOR_EVENT_SENSOR sensor;
     const std::string& sensorName = requiredField("sensor");
     if (sensorName == "gps") {
-        sensor = SensorEventSensor::GPS;
+        sensor = E_SENSOR_EVENT_SENSOR::E_GPS;
     } else if (sensorName == "imu") {
-        sensor = SensorEventSensor::IMU;
+        sensor = E_SENSOR_EVENT_SENSOR::E_IMU;
     } else if (sensorName == "camera") {
-        sensor = SensorEventSensor::Camera;
+        sensor = E_SENSOR_EVENT_SENSOR::E_CAMERA;
     } else {
         throw std::invalid_argument("Scenario sensor must be 'gps', 'imu', or 'camera'");
     }
 
-    SensorEventValid validity;
+    E_SENSOR_EVENT_VALID validity;
     const std::string& faultType = requiredField("fault_type");
     if (faultType == "invalid") {
-        validity = SensorEventValid::Invalid;
+        validity = E_SENSOR_EVENT_VALID::E_INVALID;
     } else if (faultType == "valid") {
-        validity = SensorEventValid::Valid;
+        validity = E_SENSOR_EVENT_VALID::E_VALID;
     } else {
         throw std::invalid_argument("Scenario fault_type must be 'invalid' or 'valid'");
     }
@@ -74,7 +74,7 @@ SensorEvent parse_scenario_event(const std::map<std::string, std::string>& field
     if (startTime_s < 0.0 || duration_s <= 0.0 || !std::isfinite(startTime_s + duration_s)) {
         throw std::invalid_argument("Scenario event time must be non-negative with positive duration");
     }
-    return {sensor, SensorEventType::fault, validity, startTime_s, startTime_s + duration_s};
+    return {sensor, E_SENSOR_EVENT_TYPE::E_FAULT, validity, startTime_s, startTime_s + duration_s};
 }
 
 std::vector<SensorEvent> load_scenario_events(const std::string& scenarioName) {
@@ -155,41 +155,41 @@ std::vector<SensorEvent> load_scenario_events(const std::string& scenarioName) {
 Simulation::Config read_configuration(const Json::Value& document) {
     Simulation::Config config;
 
-    const Json::Value simulation = requireMember(document, "simulation", "config");
+    const Json::Value simulation = require_member(document, "simulation", "config");
     if (simulation.isMember("scenario_config")) {
         const Json::Value& scenarioName = simulation["scenario_config"];
         if (!scenarioName.isString()) { throw std::invalid_argument("simulation.scenario_config must be a string"); }
         config.sensors.events = load_scenario_events(scenarioName.asString());
     }
-    const Json::Value initialConditions       = requireMember(simulation, "initial_conditions", "simulation");
-    config.initialConditions.position_eci_m   = readVector3(initialConditions, "r0_sc_eci_m", "simulation.initial_conditions");
-    config.initialConditions.velocity_eci_m_s = readVector3(initialConditions, "v0_sc_eci_m", "simulation.initial_conditions");
-    config.initialConditions.epoch_J2000_s  = readFiniteNumber(initialConditions, "t_J2000_s", "simulation.initial_conditions");
+    const Json::Value initialConditions       = require_member(simulation, "initial_conditions", "simulation");
+    config.initialConditions.position_eci_m   = read_vector3(initialConditions, "r0_sc_eci_m", "simulation.initial_conditions");
+    config.initialConditions.velocity_eci_m_s = read_vector3(initialConditions, "v0_sc_eci_m", "simulation.initial_conditions");
+    config.initialConditions.epoch_J2000_s  = read_finite_number(initialConditions, "t_J2000_s", "simulation.initial_conditions");
 
-    config.timing.orbitCount                = readUnsigned(simulation, "orbit_count", "simulation");
-    config.timing.trueStateRate_Hz          = readFiniteNumber(simulation, "true_state_rate_hz", "simulation");
-    config.timing.aocsRate_Hz               = readFiniteNumber(simulation, "aocs_rate_hz", "simulation");
-    config.timing.logRate_Hz                = readFiniteNumber(simulation, "log_rate_hz", "simulation");
+    config.timing.orbitCount                = read_unsigned(simulation, "orbit_count", "simulation");
+    config.timing.trueStateRate_Hz          = read_finite_number(simulation, "true_state_rate_hz", "simulation");
+    config.timing.aocsRate_Hz               = read_finite_number(simulation, "aocs_rate_hz", "simulation");
+    config.timing.logRate_Hz                = read_finite_number(simulation, "log_rate_hz", "simulation");
 
-    const Json::Value spacecraft            = requireMember(document, "spacecraft", "config");
-    config.spacecraft.mass_kg               = readFiniteNumber(spacecraft, "mass_kg", "spacecraft");
-    const Json::Value sensors               = requireMember(spacecraft, "sensors", "spacecraft");
-    const Json::Value gps                   = requireMember(sensors, "gps", "spacecraft.sensors");
-    config.sensors.gps.rate_Hz              = readFiniteNumber(gps, "rate_hz", "spacecraft.sensors.gps");
-    config.sensors.gps.radialAccuracy_m     = readFiniteNumber(gps, "radial_accuracy_m", "spacecraft.sensors.gps");
-    config.sensors.gps.inTrackAccuracy_m    = readFiniteNumber(gps, "intrack_accuracy_m", "spacecraft.sensors.gps");
-    config.sensors.gps.crossTrackAccuracy_m = readFiniteNumber(gps, "cross_track_accuracy_m", "spacecraft.sensors.gps");
+    const Json::Value spacecraft            = require_member(document, "spacecraft", "config");
+    config.spacecraft.mass_kg               = read_finite_number(spacecraft, "mass_kg", "spacecraft");
+    const Json::Value sensors               = require_member(spacecraft, "sensors", "spacecraft");
+    const Json::Value gps                   = require_member(sensors, "gps", "spacecraft.sensors");
+    config.sensors.gps.rate_Hz              = read_finite_number(gps, "rate_hz", "spacecraft.sensors.gps");
+    config.sensors.gps.radialAccuracy_m     = read_finite_number(gps, "radial_accuracy_m", "spacecraft.sensors.gps");
+    config.sensors.gps.inTrackAccuracy_m    = read_finite_number(gps, "intrack_accuracy_m", "spacecraft.sensors.gps");
+    config.sensors.gps.crossTrackAccuracy_m = read_finite_number(gps, "cross_track_accuracy_m", "spacecraft.sensors.gps");
 
-    const Json::Value environment           = requireMember(document, "environment", "config");
-    const Json::Value gravity               = requireMember(environment, "gravity", "environment");
-    const Json::Value model                 = requireMember(gravity, "model", "environment.gravity");
+    const Json::Value environment           = require_member(document, "environment", "config");
+    const Json::Value gravity               = require_member(environment, "gravity", "environment");
+    const Json::Value model                 = require_member(gravity, "model", "environment.gravity");
     if (!model.isString()) { throw std::invalid_argument("environment.gravity.model must be a string"); }
     if (model.asString() == "point_mass") {
-        config.environment.gravityModel = GravityModel::E_PointMass;
+        config.environment.gravityModel = E_GRAVITY_MODEL::E_POINTMASS;
     } else if (model.asString() == "egm2008") {
-        config.environment.gravityModel  = GravityModel::E_EGM2008;
-        config.environment.gravityDegree = readUnsigned(gravity, "degree", "environment.gravity");
-        config.environment.gravityOrder  = readUnsigned(gravity, "order", "environment.gravity");
+        config.environment.gravityModel  = E_GRAVITY_MODEL::E_EGM2008;
+        config.environment.gravityDegree = read_unsigned(gravity, "degree", "environment.gravity");
+        config.environment.gravityOrder  = read_unsigned(gravity, "order", "environment.gravity");
     } else {
         throw std::invalid_argument("environment.gravity.model must be 'point_mass' or 'egm2008'");
     }
@@ -212,7 +212,7 @@ Json::Value load_configuration() {
 
 } // namespace
 
-std::unique_ptr<Simulation> initializeSimulation() {
+std::unique_ptr<Simulation> initialize_simulation() {
     try {
         auto simulation        = std::make_unique<Simulation>(read_configuration(load_configuration()));
         simulation->outputFile = std::make_unique<data::FileWriter>("output.tsfile");

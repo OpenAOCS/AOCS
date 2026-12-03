@@ -55,7 +55,7 @@ std::string render_telemetry(const Simulation& simulation, bool useColor) {
 
 } // namespace
 
-void publishTelemetry(const Simulation& simulation, bool interactive, bool& hasDrawnTelemetry) {
+void publish_telemetry(const Simulation& simulation, bool interactive, bool& hasDrawnTelemetry) {
     if (!interactive && simulation.running) { return; }
 
     if (interactive && hasDrawnTelemetry) { std::cout << "\033[" << kTelemetryLineCount << 'A'; }

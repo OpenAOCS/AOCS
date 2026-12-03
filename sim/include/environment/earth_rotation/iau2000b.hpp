@@ -12,13 +12,13 @@
 
 namespace aocs::environment {
 
-enum class EarthRotationModel { IAU2000B };
+enum class E_EARTH_ROTATION_MODEL : uint8_t { E_IAU2000B };
 
 struct JulianDate {
     double part1;
     double part2;
 
-    static JulianDate fromJ2000Seconds(double secondsSinceJ2000) {
+    static JulianDate from_j2000_sec(double secondsSinceJ2000) {
         return {SimConstants::kJulianDateJ2000toJulianDate, secondsSinceJ2000 / SimConstants::kSecondsPerDay};
     }
 };
@@ -167,32 +167,32 @@ constexpr std::array<EquationComplementaryTerm, 34> kEquationComplementaryTerms{
      {{0, 0, 2, -2, 4, 0, 0, 0}, -0.11e-6, 0.0, 0.0, 0.0},       {{1, 0, -2, 0, -3, 0, 0, 0}, 0.11e-6, 0.0, 0.0, 0.0},
      {{1, 0, -2, 0, -1, 0, 0, 0}, 0.11e-6, 0.0, 0.0, 0.0},       {{0, 0, 0, 0, 1, 0, 0, 0}, 0.0, 0.0, -0.87e-6, 0.0}}};
 
-inline double normalizeAngle(double angle) {
+inline double normalize_angle(double angle) {
     angle = std::fmod(angle, kTwoPi);
     return angle < 0.0 ? angle + kTwoPi : angle;
 }
 
-inline double centuriesSinceJ2000(const JulianDate& date) {
+inline double centuries_since_j2000(const JulianDate& date) {
     return ((date.part1 - SimConstants::kJulianDateJ2000toJulianDate) + date.part2) / kDaysPerCentury;
 }
 
-inline Eigen::Matrix3d rotationX(double angle) { return MatrixRotation::rotationX(-angle); }
+inline Eigen::Matrix3d rotation_x(double angle) { return MatrixRotation::rotation_x(-angle); }
 
-inline Eigen::Matrix3d rotationY(double angle) { return MatrixRotation::rotationY(-angle); }
+inline Eigen::Matrix3d rotation_y(double angle) { return MatrixRotation::rotation_y(-angle); }
 
-inline Eigen::Matrix3d rotationZ(double angle) { return MatrixRotation::rotationZ(-angle); }
+inline Eigen::Matrix3d rotation_z(double angle) { return MatrixRotation::rotation_z(-angle); }
 
-inline double delaunayArgument(double constantArcseconds, double rateArcseconds, double t) {
+inline double delauney_argument(double constantArcseconds, double rateArcseconds, double t) {
     return std::fmod(constantArcseconds + rateArcseconds * t, 1296000.0) * kArcsecondsToRadians;
 }
 
-inline NutationAngles nutationIau2000B(const JulianDate& tt) {
-    const double t     = centuriesSinceJ2000(tt);
-    const double l     = delaunayArgument(485868.249036, 1717915923.2178, t);
-    const double lp    = delaunayArgument(1287104.79305, 129596581.0481, t);
-    const double f     = delaunayArgument(335779.526232, 1739527262.8478, t);
-    const double d     = delaunayArgument(1072260.70369, 1602961601.2090, t);
-    const double omega = delaunayArgument(450160.398036, -6962890.5431, t);
+inline NutationAngles nutation_iau2000b(const JulianDate& tt) {
+    const double t     = centuries_since_j2000(tt);
+    const double l     = delauney_argument(485868.249036, 1717915923.2178, t);
+    const double lp    = delauney_argument(1287104.79305, 129596581.0481, t);
+    const double f     = delauney_argument(335779.526232, 1739527262.8478, t);
+    const double d     = delauney_argument(1072260.70369, 1602961601.2090, t);
+    const double omega = delauney_argument(450160.398036, -6962890.5431, t);
 
     double longitude   = 0.0;
     double obliquity   = 0.0;
@@ -210,20 +210,20 @@ inline NutationAngles nutationIau2000B(const JulianDate& tt) {
             obliquity * kTenthMicroarcsecondToRadians + 0.388 * kMilliarcsecondToRadians};
 }
 
-inline double equationComplementaryTerms(const JulianDate& tt) {
-    const double t = centuriesSinceJ2000(tt);
+inline double equation_complementary_terms(const JulianDate& tt) {
+    const double t = centuries_since_j2000(tt);
     const std::array<double, 8> arguments{
-        {delaunayArgument(485868.249036 + 31.8792 * t * t + 0.051635 * t * t * t - 0.00024470 * t * t * t * t, 1717915923.2178,
+        {delauney_argument(485868.249036 + 31.8792 * t * t + 0.051635 * t * t * t - 0.00024470 * t * t * t * t, 1717915923.2178,
                           t),
-         delaunayArgument(1287104.793048 - 0.5532 * t * t + 0.000136 * t * t * t - 0.00001149 * t * t * t * t, 129596581.0481,
+         delauney_argument(1287104.793048 - 0.5532 * t * t + 0.000136 * t * t * t - 0.00001149 * t * t * t * t, 129596581.0481,
                           t),
-         delaunayArgument(335779.526232 - 12.7512 * t * t - 0.001037 * t * t * t + 0.00000417 * t * t * t * t, 1739527262.8478,
+         delauney_argument(335779.526232 - 12.7512 * t * t - 0.001037 * t * t * t + 0.00000417 * t * t * t * t, 1739527262.8478,
                           t),
-         delaunayArgument(1072260.703692 - 6.3706 * t * t + 0.006593 * t * t * t - 0.00003169 * t * t * t * t, 1602961601.2090,
+         delauney_argument(1072260.703692 - 6.3706 * t * t + 0.006593 * t * t * t - 0.00003169 * t * t * t * t, 1602961601.2090,
                           t),
-         delaunayArgument(450160.398036 + 7.4722 * t * t + 0.007702 * t * t * t - 0.00005939 * t * t * t * t, -6962890.5431, t),
-         normalizeAngle(3.176146697 + 1021.3285546211 * t), normalizeAngle(1.753470314 + 628.3075849991 * t),
-         normalizeAngle((0.024381750 + 0.00000538691 * t) * t)}};
+         delauney_argument(450160.398036 + 7.4722 * t * t + 0.007702 * t * t * t - 0.00005939 * t * t * t * t, -6962890.5431, t),
+         normalize_angle(3.176146697 + 1021.3285546211 * t), normalize_angle(1.753470314 + 628.3075849991 * t),
+         normalize_angle((0.024381750 + 0.00000538691 * t) * t)}};
 
     double sum = 0.0;
     for (auto term = kEquationComplementaryTerms.rbegin(); term != kEquationComplementaryTerms.rend(); ++term) {
@@ -237,16 +237,16 @@ inline double equationComplementaryTerms(const JulianDate& tt) {
     return sum * kArcsecondsToRadians;
 }
 
-inline double earthRotationAngle(const JulianDate& ut1) {
+inline double earth_rotation_angle(const JulianDate& ut1) {
     double first  = ut1.part1;
     double second = ut1.part2;
     if (first > second) { std::swap(first, second); }
     const double daysSinceJ2000 = first + (second - SimConstants::kJulianDateJ2000toJulianDate);
     const double fractionalDay  = std::fmod(first, 1.0) + std::fmod(second, 1.0);
-    return normalizeAngle(kTwoPi * (fractionalDay + 0.7790572732640 + 0.00273781191135448 * daysSinceJ2000));
+    return normalize_angle(kTwoPi * (fractionalDay + 0.7790572732640 + 0.00273781191135448 * daysSinceJ2000));
 }
 
-inline void validateDate(const JulianDate& date) {
+inline void validate_date(const JulianDate& date) {
     if (!std::isfinite(date.part1) || !std::isfinite(date.part2)) {
         throw std::invalid_argument("Julian date parts must be finite");
     }
@@ -257,21 +257,21 @@ inline void validateDate(const JulianDate& date) {
 class EarthRotation {
   public:
     EarthRotation(JulianDate tt, JulianDate ut1, double xpRadians = 0.0, double ypRadians = 0.0,
-                  EarthRotationModel model = EarthRotationModel::IAU2000B)
+                  E_EARTH_ROTATION_MODEL model = E_EARTH_ROTATION_MODEL::E_IAU2000B)
         : tt_(tt), ut1_(ut1), xpRadians_(xpRadians), ypRadians_(ypRadians) {
-        detail::validateDate(tt_);
-        detail::validateDate(ut1_);
+        detail::validate_date(tt_);
+        detail::validate_date(ut1_);
         if (!std::isfinite(xpRadians_) || !std::isfinite(ypRadians_)) {
             throw std::invalid_argument("Polar motion coordinates must be finite");
         }
-        if (model != EarthRotationModel::IAU2000B) { throw std::invalid_argument("Unsupported Earth rotation model"); }
+        if (model != E_EARTH_ROTATION_MODEL::E_IAU2000B) { throw std::invalid_argument("Unsupported Earth rotation model"); }
     }
 
     EarthRotationReduction reduce() const {
         using namespace detail;
 
-        const double t                = centuriesSinceJ2000(tt_);
-        const NutationAngles nutation = nutationIau2000B(tt_);
+        const double t                = centuries_since_j2000(tt_);
+        const NutationAngles nutation = nutation_iau2000b(tt_);
         const double meanObliquity    = (84381.448 + (-46.8150 + (-0.00059 + 0.001813 * t) * t) * t) * kArcsecondsToRadians -
                                      0.02524 * t * kArcsecondsToRadians;
 
@@ -287,25 +287,25 @@ class EarthRotation {
         const double chi = (10.5526 + (-2.38064 - 0.001125 * t) * t) * t * kArcsecondsToRadians;
 
         const Eigen::Matrix3d bias =
-            rotationX(-depsBias) * rotationY(dpsiBias * std::sin(j2000Obliquity)) * rotationZ(rightAscensionBias);
-        const Eigen::Matrix3d precession = rotationZ(chi) * rotationX(-omega) * rotationZ(-psi) * rotationX(j2000Obliquity);
+            rotation_x(-depsBias) * rotation_y(dpsiBias * std::sin(j2000Obliquity)) * rotation_z(rightAscensionBias);
+        const Eigen::Matrix3d precession = rotation_z(chi) * rotation_x(-omega) * rotation_z(-psi) * rotation_x(j2000Obliquity);
         const Eigen::Matrix3d nutationMatrix =
-            rotationX(-(meanObliquity + nutation.obliquity)) * rotationZ(-nutation.longitude) * rotationX(meanObliquity);
+            rotation_x(-(meanObliquity + nutation.obliquity)) * rotation_z(-nutation.longitude) * rotation_x(meanObliquity);
         const Eigen::Matrix3d biasPrecessionNutation = nutationMatrix * precession * bias;
 
-        const double era                             = earthRotationAngle(ut1_);
-        const double gmstCentury                     = centuriesSinceJ2000(tt_);
+        const double era                             = earth_rotation_angle(ut1_);
+        const double gmstCentury                     = centuries_since_j2000(tt_);
         const double gmstOffsetArcseconds =
             0.014506 +
             (4612.15739966 + (1.39667721 + (-0.00009344 + 0.00001882 * gmstCentury) * gmstCentury) * gmstCentury) * gmstCentury;
-        const double gmst                 = normalizeAngle(era + gmstOffsetArcseconds * kArcsecondsToRadians);
+        const double gmst                 = normalize_angle(era + gmstOffsetArcseconds * kArcsecondsToRadians);
 
-        const double equationOfEquinoxes  = nutation.longitude * std::cos(meanObliquity) + equationComplementaryTerms(tt_);
-        const double gast                 = normalizeAngle(gmst + equationOfEquinoxes);
+        const double equationOfEquinoxes  = nutation.longitude * std::cos(meanObliquity) + equation_complementary_terms(tt_);
+        const double gast                 = normalize_angle(gmst + equationOfEquinoxes);
 
         const double sp                   = -47.0e-6 * t * kArcsecondsToRadians;
-        const Eigen::Matrix3d polarMotion = rotationX(-ypRadians_) * rotationY(-xpRadians_) * rotationZ(sp);
-        const Eigen::Matrix3d gcrsToItrs  = polarMotion * rotationZ(gast) * biasPrecessionNutation;
+        const Eigen::Matrix3d polarMotion = rotation_x(-ypRadians_) * rotation_y(-xpRadians_) * rotation_z(sp);
+        const Eigen::Matrix3d gcrsToItrs  = polarMotion * rotation_z(gast) * biasPrecessionNutation;
 
         return {gcrsToItrs,
                 biasPrecessionNutation,

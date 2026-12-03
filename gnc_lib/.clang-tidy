@@ -1,6 +1,7 @@
 Checks: >
   -*,
   bugprone-*,
+  -bugprone-easily-swappable-parameters, # Removing this one until an error is found that it would catch
   cert-*,
   clang-analyzer-*,
   performance-*,

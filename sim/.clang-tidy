@@ -1,6 +1,7 @@
 Checks: >
   -*,
   bugprone-*,
+  -bugprone-easily-swappable-parameters, # removing this until it produces an issue at least once.
   clang-analyzer-*,
   performance-*,
   modernize-use-emplace,

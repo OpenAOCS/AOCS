@@ -12,27 +12,27 @@
 
 namespace aocs::simulation {
 
-inline Json::Value requireMember(const Json::Value& object, const char* name, const std::string& context) {
+inline Json::Value require_member(const Json::Value& object, const char* name, const std::string& context) {
     if (!object.isObject() || !object.isMember(name)) { throw std::invalid_argument(context + "." + name + " is required"); }
     return object[name];
 }
 
-inline double readFiniteNumber(const Json::Value& object, const char* name, const std::string& context) {
-    const Json::Value value = requireMember(object, name, context);
+inline double read_finite_number(const Json::Value& object, const char* name, const std::string& context) {
+    const Json::Value value = require_member(object, name, context);
     if (!value.isNumeric() || !std::isfinite(value.asDouble())) {
         throw std::invalid_argument(context + "." + name + " must be a finite number");
     }
     return value.asDouble();
 }
 
-inline std::uint32_t readUnsigned(const Json::Value& object, const char* name, const std::string& context) {
-    const Json::Value value = requireMember(object, name, context);
+inline std::uint32_t read_unsigned(const Json::Value& object, const char* name, const std::string& context) {
+    const Json::Value value = require_member(object, name, context);
     if (!value.isUInt()) { throw std::invalid_argument(context + "." + name + " must be a non-negative integer"); }
     return value.asUInt();
 }
 
-inline Eigen::Vector3d readVector3(const Json::Value& object, const char* name, const std::string& context) {
-    const Json::Value value = requireMember(object, name, context);
+inline Eigen::Vector3d read_vector3(const Json::Value& object, const char* name, const std::string& context) {
+    const Json::Value value = require_member(object, name, context);
     if (!value.isArray() || value.size() != 3 || !value[0].isNumeric() || !value[1].isNumeric() || !value[2].isNumeric()) {
         throw std::invalid_argument(context + "." + name + " must be an array of three numbers");
     }
@@ -42,6 +42,6 @@ inline Eigen::Vector3d readVector3(const Json::Value& object, const char* name, 
     return result;
 }
 
-std::unique_ptr<Simulation> initializeSimulation();
+std::unique_ptr<Simulation> initialize_simulation();
 
 } // namespace aocs::simulation

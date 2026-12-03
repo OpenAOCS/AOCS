@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-enum class GravityModel { E_PointMass, E_EGM2008 };
+enum class E_GRAVITY_MODEL : uint8_t { E_POINTMASS, E_EGM2008 };
 
 class Gravity {
   public:
@@ -20,35 +20,35 @@ class Gravity {
         }
     }
 
-    Eigen::Vector3d computeGravity(const Eigen::Vector3d& position, double mass_kg, GravityModel gravity_model,
+    Eigen::Vector3d compute_gravity(const Eigen::Vector3d& position, double mass_kg, E_GRAVITY_MODEL gravity_model,
                                    std::uint32_t maxDegree, std::uint32_t maxOrder) const {
         const double radius = position.norm();
         if (!(radius > 0.0) || !(mass_kg > 0.0)) {
             throw std::invalid_argument("Position radius and spacecraft mass must be positive");
         }
 
-        if (gravity_model == GravityModel::E_PointMass) {
+        if (gravity_model == E_GRAVITY_MODEL::E_POINTMASS) {
             return -pointMassGM_ / (radius * radius * radius) * position * mass_kg;
         }
-        if (gravity_model != GravityModel::E_EGM2008) { throw std::invalid_argument("Unsupported gravity model"); }
+        if (gravity_model != E_GRAVITY_MODEL::E_EGM2008) { throw std::invalid_argument("Unsupported gravity model"); }
         if (!egm2008_) { throw std::runtime_error("EGM2008 coefficients were not loaded"); }
-        return computeEgm2008(position, radius, maxDegree, maxOrder) * mass_kg;
+        return compute_egm2008(position, radius, maxDegree, maxOrder) * mass_kg;
     }
 
   private:
-    static double degreeRecurrenceA(std::uint32_t degree, std::uint32_t order) {
+    static double degree_recurrence_a(std::uint32_t degree, std::uint32_t order) {
         const double n = degree;
         const double m = order;
         return std::sqrt((2.0 * n - 1.0) * (2.0 * n + 1.0) / ((n - m) * (n + m)));
     }
 
-    static double degreeRecurrenceB(std::uint32_t degree, std::uint32_t order) {
+    static double degree_recurrence_b(std::uint32_t degree, std::uint32_t order) {
         const double n = degree;
         const double m = order;
         return std::sqrt((2.0 * n + 1.0) * (n - m - 1.0) * (n + m - 1.0) / ((2.0 * n - 3.0) * (n - m) * (n + m)));
     }
 
-    Eigen::Vector3d computeEgm2008(const Eigen::Vector3d& position, double radius, std::uint32_t maxDegree,
+    Eigen::Vector3d compute_egm2008(const Eigen::Vector3d& position, double radius, std::uint32_t maxDegree,
                                    std::uint32_t maxOrder) const {
         if (maxDegree > egm2008_->maxDegree || maxOrder > maxDegree) {
             throw std::invalid_argument("EGM2008 order must not exceed degree, and degree must not "
@@ -108,12 +108,12 @@ class Gravity {
                         currentDerivative[order] =
                             factor * (-sinLatitude * previous[order - 1] + cosLatitude * previousDerivative[order - 1]);
                     } else {
-                        const double factor = degreeRecurrenceA(degree, order);
+                        const double factor = degree_recurrence_a(degree, order);
                         current[order]      = factor * sinLatitude * previous[order];
                         currentDerivative[order] =
                             factor * (cosLatitude * previous[order] + sinLatitude * previousDerivative[order]);
                         if (degree >= order + 2) {
-                            const double secondFactor = degreeRecurrenceB(degree, order);
+                            const double secondFactor = degree_recurrence_b(degree, order);
                             current[order] -= secondFactor * previous2[order];
                             currentDerivative[order] -= secondFactor * previous2Derivative[order];
                         }
@@ -126,9 +126,9 @@ class Gravity {
             } else if (degree == 1) {
                 pOverCosCurrent = std::sqrt(3.0);
             } else {
-                const double factor = degreeRecurrenceA(degree, 1);
+                const double factor = degree_recurrence_a(degree, 1);
                 pOverCosCurrent     = factor * sinLatitude * pOverCosPrevious;
-                if (degree >= 3) { pOverCosCurrent -= degreeRecurrenceB(degree, 1) * pOverCosPrevious2; }
+                if (degree >= 3) { pOverCosCurrent -= degree_recurrence_b(degree, 1) * pOverCosPrevious2; }
             }
 
             if (degree != 1) {

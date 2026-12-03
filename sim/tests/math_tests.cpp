@@ -102,7 +102,7 @@ void test_iau2000_b() {
     require((reduction.gcrsToItrsQuaternion.toPassiveMatrix() - matrix).norm() < 1e-12,
             "ECI-to-ECEF quaternion and matrix must agree");
 
-    const JulianDate tt = JulianDate::fromJ2000Seconds(86400.0);
+    const JulianDate tt = JulianDate::from_j2000_sec(86400.0);
     require_near(tt.part1, 2451545.0, 0.0, "J2000-seconds date conversion must retain the split epoch");
     require_near(tt.part2, 1.0, 0.0, "J2000-seconds date conversion must convert seconds to days");
 
@@ -158,9 +158,9 @@ void test_gps_model_uses_configured_rtn_accuracy() {
     require_near(measurement.aocs_time_J2000_s, gpsTime_J2000_s, 0.0, "AOCS state time must use J2000 seconds");
     const Eigen::Vector3d measuredPositionEcef(measurement.GPS_position_ECEF_m[0], measurement.GPS_position_ECEF_m[1],
                                                measurement.GPS_position_ECEF_m[2]);
-    const aocs::environment::JulianDate gpsTt = aocs::environment::JulianDate::fromJ2000Seconds(measurement.GPS_time_J2000_s);
+    const aocs::environment::JulianDate gpsTt = aocs::environment::JulianDate::from_j2000_sec(measurement.GPS_time_J2000_s);
     const aocs::environment::JulianDate gpsUt1 =
-        aocs::environment::JulianDate::fromJ2000Seconds(measurement.GPS_time_J2000_s + SimConstants::kTTtoUT1Offset_s);
+        aocs::environment::JulianDate::from_j2000_sec(measurement.GPS_time_J2000_s + SimConstants::kTTtoUT1Offset_s);
     const Eigen::Matrix3d gpsEciToEcef         = aocs::environment::EarthRotation(gpsTt, gpsUt1).reduce().gcrsToItrs;
     const Eigen::Vector3d recoveredPositionEci = gpsEciToEcef.transpose() * measuredPositionEcef;
     require((recoveredPositionEci - state.position_eci_m).norm() < 50.0,
@@ -177,18 +177,18 @@ void test_sensor_fault_validity_is_shared_and_interval_bounded() {
     using aocs::simulation::SpacecraftState;
 
     const std::vector<SensorEvent> events{
-        {SensorEventSensor::GPS, SensorEventType::fault, SensorEventValid::Invalid, 10.0, 20.0}};
+        {E_SENSOR_EVENT_SENSOR::E_GPS, E_SENSOR_EVENT_TYPE::E_FAULT, E_SENSOR_EVENT_VALID::E_INVALID, 10.0, 20.0}};
     Sensor::SensorConfig gpsConfig;
-    gpsConfig.sensor_ = SensorEventSensor::GPS;
+    gpsConfig.sensor_ = E_SENSOR_EVENT_SENSOR::E_GPS;
     Sensor::SensorConfig imuConfig;
-    imuConfig.sensor_ = SensorEventSensor::IMU;
+    imuConfig.sensor_ = E_SENSOR_EVENT_SENSOR::E_IMU;
     Sensor gpsBase(gpsConfig, events);
     Sensor imuBase(imuConfig, events);
-    require(gpsBase.isValidAt(9.999), "A sensor must be valid before its fault interval");
-    require(!gpsBase.isValidAt(10.0) && !gpsBase.isValidAt(19.999),
+    require(gpsBase.is_valid_at(9.999), "A sensor must be valid before its fault interval");
+    require(!gpsBase.is_valid_at(10.0) && !gpsBase.is_valid_at(19.999),
             "A scheduled sensor fault must invalidate the sensor in its interval");
-    require(gpsBase.isValidAt(20.0), "A sensor must become valid at the end of its fault interval");
-    require(imuBase.isValidAt(15.0), "A GPS fault must not invalidate another sensor type");
+    require(gpsBase.is_valid_at(20.0), "A sensor must become valid at the end of its fault interval");
+    require(imuBase.is_valid_at(15.0), "A GPS fault must not invalidate another sensor type");
 
     Simulation::Sensors::GPS::Config config;
     config.rate_Hz              = 1.0;

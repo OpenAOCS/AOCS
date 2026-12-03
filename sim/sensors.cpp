@@ -7,7 +7,7 @@ namespace aocs::simulation {
 Simulation::Sensors::GPS::GPS(const Config& config, const std::vector<SensorEvent>& events) : model_(config, events) {}
 
 sensorMessage Simulation::Sensors::GPS::measure(const SpacecraftState& state, double epoch_J2000_s, double simulationTime_s) {
-    const GPS_SensorMsg measurement =
+    const GPSSensorMsg measurement =
         model_.measure(state.position_eci_m, state.velocity_eci_m_s, epoch_J2000_s, simulationTime_s);
 
     sensorMessage message;

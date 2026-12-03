@@ -28,21 +28,21 @@ class EGM2008Coefficients {
         if (!input || std::memcmp(magic, expectedMagic, sizeof(magic)) != 0) {
             throw std::runtime_error("Invalid EGM2008 binary magic");
         }
-        if (readU32(input) != 1) { throw std::runtime_error("Unsupported EGM2008 binary version"); }
+        if (read_u32(input) != 1) { throw std::runtime_error("Unsupported EGM2008 binary version"); }
 
-        earthGravityConstant            = readDouble(input);
-        referenceRadius                 = readDouble(input);
-        maxDegree                       = readU32(input);
-        const std::uint64_t recordCount = readU64(input);
-        if (maxDegree < 2 || recordCount != expectedRecordCount(maxDegree)) {
+        earthGravityConstant            = read_double(input);
+        referenceRadius                 = read_double(input);
+        maxDegree                       = read_u32(input);
+        const std::uint64_t recordCount = read_u64(input);
+        if (maxDegree < 2 || recordCount != expected_record_count(maxDegree)) {
             throw std::runtime_error("Invalid EGM2008 binary dimensions");
         }
 
-        productType = readString(input);
-        modelName   = readString(input);
-        errors      = readString(input);
-        norm        = readString(input);
-        tideSystem  = readString(input);
+        productType = read_string(input);
+        modelName   = read_string(input);
+        errors      = read_string(input);
+        norm        = read_string(input);
+        tideSystem  = read_string(input);
 
         coefficients.reserve(static_cast<std::size_t>(recordCount));
         std::uint32_t degree = 0;
@@ -53,8 +53,8 @@ class EGM2008Coefficients {
                 order = 0;
             }
 
-            Coefficient coefficient{readU16(input),    readU16(input),    readDouble(input),
-                                    readDouble(input), readDouble(input), readDouble(input)};
+            Coefficient coefficient{read_u16(input),    read_u16(input),    read_double(input),
+                                    read_double(input), read_double(input), read_double(input)};
             if (coefficient.degree != degree || coefficient.order != order) {
                 throw std::runtime_error("Invalid EGM2008 coefficient sequence");
             }
@@ -84,18 +84,18 @@ class EGM2008Coefficients {
     std::string tideSystem;
 
   private:
-    static std::uint64_t expectedRecordCount(std::uint32_t degree) {
+    static std::uint64_t expected_record_count(std::uint32_t degree) {
         return static_cast<std::uint64_t>(degree + 1) * (degree + 2) / 2 - 2;
     }
 
-    static std::uint16_t readU16(std::istream& input) {
+    static std::uint16_t read_u16(std::istream& input) {
         unsigned char bytes[2];
         input.read(reinterpret_cast<char*>(bytes), sizeof(bytes));
         if (!input) { throw std::runtime_error("Truncated EGM2008 binary"); }
         return static_cast<std::uint16_t>(bytes[0]) | (static_cast<std::uint16_t>(bytes[1]) << 8);
     }
 
-    static std::uint32_t readU32(std::istream& input) {
+    static std::uint32_t read_u32(std::istream& input) {
         unsigned char bytes[4];
         input.read(reinterpret_cast<char*>(bytes), sizeof(bytes));
         if (!input) { throw std::runtime_error("Truncated EGM2008 binary"); }
@@ -103,7 +103,7 @@ class EGM2008Coefficients {
                (static_cast<std::uint32_t>(bytes[2]) << 16) | (static_cast<std::uint32_t>(bytes[3]) << 24);
     }
 
-    static std::uint64_t readU64(std::istream& input) {
+    static std::uint64_t read_u64(std::istream& input) {
         unsigned char bytes[8];
         input.read(reinterpret_cast<char*>(bytes), sizeof(bytes));
         if (!input) { throw std::runtime_error("Truncated EGM2008 binary"); }
@@ -112,15 +112,15 @@ class EGM2008Coefficients {
         return value;
     }
 
-    static double readDouble(std::istream& input) {
-        const std::uint64_t bits = readU64(input);
+    static double read_double(std::istream& input) {
+        const std::uint64_t bits = read_u64(input);
         double value;
         std::memcpy(&value, &bits, sizeof(value));
         return value;
     }
 
-    static std::string readString(std::istream& input) {
-        const std::uint32_t length = readU32(input);
+    static std::string read_string(std::istream& input) {
+        const std::uint32_t length = read_u32(input);
         if (length > 1024) { throw std::runtime_error("Invalid EGM2008 metadata length"); }
         std::string value(length, '\0');
         input.read(value.data(), length);
