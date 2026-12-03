@@ -46,11 +46,11 @@ Simulation::Simulation(const Config& config)
         throw std::invalid_argument("True-state rate must produce a positive finite timestep");
     }
     aocsIntervalSteps                   = interval_steps(config.timing.trueStateRate_Hz, config.timing.aocsRate_Hz,
-                                                        "True-state rate must be an integer multiple of the AOCS rate");
+                                                         "True-state rate must be an integer multiple of the AOCS rate");
     logIntervalSteps                    = interval_steps(config.timing.trueStateRate_Hz, config.timing.logRate_Hz,
-                                                        "True-state rate must be an integer multiple of the log rate");
+                                                         "True-state rate must be an integer multiple of the log rate");
     gpsSampleIntervalSteps              = interval_steps(config.timing.aocsRate_Hz, sensors.gps.rate_hz(),
-                                                        "AOCS rate must be an integer multiple of the GPS rate");
+                                                         "AOCS rate must be an integer multiple of the GPS rate");
 
     const double initialRadius_m        = state.position_eci_m.norm();
     const double angularMomentumSquared = state.position_eci_m.cross(state.velocity_eci_m_s).squaredNorm();

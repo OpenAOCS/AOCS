@@ -83,7 +83,7 @@ class Simulation {
     class Environment {
       public:
         struct Config {
-            E_GRAVITY_MODEL gravityModel    = E_GRAVITY_MODEL::E_POINTMASS;
+            E_GRAVITY_MODEL gravityModel = E_GRAVITY_MODEL::E_POINTMASS;
             std::uint32_t gravityDegree  = 0;
             std::uint32_t gravityOrder   = 0;
             std::string coefficientsPath = "data/earth_gravity/emg2008_coefficients.bin";
@@ -92,7 +92,7 @@ class Simulation {
         explicit Environment(const Config& config);
 
         Eigen::Vector3d compute_force_eci(const SpacecraftState& state, double epoch_J2000_s, double elapsedTime_s,
-                                        double mass_kg) const;
+                                          double mass_kg) const;
 
       private:
         Config config_;

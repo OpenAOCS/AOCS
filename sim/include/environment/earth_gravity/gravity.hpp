@@ -21,7 +21,7 @@ class Gravity {
     }
 
     Eigen::Vector3d compute_gravity(const Eigen::Vector3d& position, double mass_kg, E_GRAVITY_MODEL gravity_model,
-                                   std::uint32_t maxDegree, std::uint32_t maxOrder) const {
+                                    std::uint32_t maxDegree, std::uint32_t maxOrder) const {
         const double radius = position.norm();
         if (!(radius > 0.0) || !(mass_kg > 0.0)) {
             throw std::invalid_argument("Position radius and spacecraft mass must be positive");
@@ -49,7 +49,7 @@ class Gravity {
     }
 
     Eigen::Vector3d compute_egm2008(const Eigen::Vector3d& position, double radius, std::uint32_t maxDegree,
-                                   std::uint32_t maxOrder) const {
+                                    std::uint32_t maxOrder) const {
         if (maxDegree > egm2008_->maxDegree || maxOrder > maxDegree) {
             throw std::invalid_argument("EGM2008 order must not exceed degree, and degree must not "
                                         "exceed the dataset maximum");

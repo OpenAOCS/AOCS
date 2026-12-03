@@ -214,14 +214,15 @@ inline double equation_complementary_terms(const JulianDate& tt) {
     const double t = centuries_since_j2000(tt);
     const std::array<double, 8> arguments{
         {delauney_argument(485868.249036 + 31.8792 * t * t + 0.051635 * t * t * t - 0.00024470 * t * t * t * t, 1717915923.2178,
-                          t),
+                           t),
          delauney_argument(1287104.793048 - 0.5532 * t * t + 0.000136 * t * t * t - 0.00001149 * t * t * t * t, 129596581.0481,
-                          t),
+                           t),
          delauney_argument(335779.526232 - 12.7512 * t * t - 0.001037 * t * t * t + 0.00000417 * t * t * t * t, 1739527262.8478,
-                          t),
+                           t),
          delauney_argument(1072260.703692 - 6.3706 * t * t + 0.006593 * t * t * t - 0.00003169 * t * t * t * t, 1602961601.2090,
-                          t),
-         delauney_argument(450160.398036 + 7.4722 * t * t + 0.007702 * t * t * t - 0.00005939 * t * t * t * t, -6962890.5431, t),
+                           t),
+         delauney_argument(450160.398036 + 7.4722 * t * t + 0.007702 * t * t * t - 0.00005939 * t * t * t * t, -6962890.5431,
+                           t),
          normalize_angle(3.176146697 + 1021.3285546211 * t), normalize_angle(1.753470314 + 628.3075849991 * t),
          normalize_angle((0.024381750 + 0.00000538691 * t) * t)}};
 

@@ -164,7 +164,8 @@ Simulation::Config read_configuration(const Json::Value& document) {
     const Json::Value initialConditions       = require_member(simulation, "initial_conditions", "simulation");
     config.initialConditions.position_eci_m   = read_vector3(initialConditions, "r0_sc_eci_m", "simulation.initial_conditions");
     config.initialConditions.velocity_eci_m_s = read_vector3(initialConditions, "v0_sc_eci_m", "simulation.initial_conditions");
-    config.initialConditions.epoch_J2000_s  = read_finite_number(initialConditions, "t_J2000_s", "simulation.initial_conditions");
+    config.initialConditions.epoch_J2000_s =
+        read_finite_number(initialConditions, "t_J2000_s", "simulation.initial_conditions");
 
     config.timing.orbitCount                = read_unsigned(simulation, "orbit_count", "simulation");
     config.timing.trueStateRate_Hz          = read_finite_number(simulation, "true_state_rate_hz", "simulation");

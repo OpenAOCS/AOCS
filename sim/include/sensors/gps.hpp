@@ -17,13 +17,14 @@ struct GPSSensorMsg {
 };
 
 /*
-* @brief GPS sensor class.
-* This class represents a GPS sensor mounted on the spacecraft.
-* Contains:
-* - GPS sensor configuration including rate, accuracy, and random seed
-* - Methods to measure position and velocity in ECI frame
-* - Noise generation for realistic sensor measurements TODO: Implement more advanced noise and bias generation using MEO constellation (simple propagation)
-*/
+ * @brief GPS sensor class.
+ * This class represents a GPS sensor mounted on the spacecraft.
+ * Contains:
+ * - GPS sensor configuration including rate, accuracy, and random seed
+ * - Methods to measure position and velocity in ECI frame
+ * - Noise generation for realistic sensor measurements TODO: Implement more advanced noise and bias generation using MEO
+ * constellation (simple propagation)
+ */
 
 class GPSSensor : public Sensor {
   public:
@@ -43,7 +44,7 @@ class GPSSensor : public Sensor {
     double rate_hz() const { return config_.rate_Hz; }
 
     GPSSensorMsg measure(const Eigen::Vector3d& position_eci_m, const Eigen::Vector3d& velocity_eci_m_s, double t_J2000_s,
-                          double simulationTime_s);
+                         double simulationTime_s);
 
   private:
     GPSConfig config_;

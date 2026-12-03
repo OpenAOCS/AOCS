@@ -68,32 +68,35 @@ void test_iau2000_b() {
     const JulianDate date{2400000.5, 53736.0};
     const auto reduction = EarthRotation(date, date).reduce();
     require_near(reduction.nutation.longitude, -0.9632552291148362783e-5, 1e-13,
-                "IAU 2000B nutation longitude reference mismatch");
+                 "IAU 2000B nutation longitude reference mismatch");
     require_near(reduction.nutation.obliquity, 0.4063197106621159367e-4, 1e-13,
-                "IAU 2000B nutation obliquity reference mismatch");
+                 "IAU 2000B nutation obliquity reference mismatch");
     require_near(reduction.greenwichMeanSiderealTime, 1.754174972210740592, 1e-12,
-                "IAU 2000 Greenwich mean sidereal time reference mismatch");
+                 "IAU 2000 Greenwich mean sidereal time reference mismatch");
     require_near(reduction.equationOfEquinoxes, -0.8835700060003032831e-5, 1e-18,
-                "IAU 2000B equation-of-equinoxes reference mismatch");
+                 "IAU 2000B equation-of-equinoxes reference mismatch");
 
     const JulianDate matrixDate{2400000.5, 50123.9999};
     const auto matrixReduction               = EarthRotation(matrixDate, matrixDate).reduce();
     const Eigen::Matrix3d& gcrsToTrueEquinox = matrixReduction.gcrsToTrueEquinox;
-    require_near(gcrsToTrueEquinox(0, 0), 0.9999995832776208280, 1e-12, "IAU 2000B bias-precession-nutation reference mismatch");
+    require_near(gcrsToTrueEquinox(0, 0), 0.9999995832776208280, 1e-12,
+                 "IAU 2000B bias-precession-nutation reference mismatch");
     require_near(gcrsToTrueEquinox(0, 1), 0.8372401264429654837e-3, 1e-14,
-                "IAU 2000B bias-precession-nutation reference mismatch");
+                 "IAU 2000B bias-precession-nutation reference mismatch");
     require_near(gcrsToTrueEquinox(0, 2), 0.3639691681450271771e-3, 1e-14,
-                "IAU 2000B bias-precession-nutation reference mismatch");
+                 "IAU 2000B bias-precession-nutation reference mismatch");
     require_near(gcrsToTrueEquinox(1, 0), -0.8372552234147137424e-3, 1e-14,
-                "IAU 2000B bias-precession-nutation reference mismatch");
-    require_near(gcrsToTrueEquinox(1, 1), 0.9999996486477686123, 1e-12, "IAU 2000B bias-precession-nutation reference mismatch");
+                 "IAU 2000B bias-precession-nutation reference mismatch");
+    require_near(gcrsToTrueEquinox(1, 1), 0.9999996486477686123, 1e-12,
+                 "IAU 2000B bias-precession-nutation reference mismatch");
     require_near(gcrsToTrueEquinox(1, 2), 0.4132832190946052890e-4, 1e-14,
-                "IAU 2000B bias-precession-nutation reference mismatch");
+                 "IAU 2000B bias-precession-nutation reference mismatch");
     require_near(gcrsToTrueEquinox(2, 0), -0.3639344385341866407e-3, 1e-14,
-                "IAU 2000B bias-precession-nutation reference mismatch");
+                 "IAU 2000B bias-precession-nutation reference mismatch");
     require_near(gcrsToTrueEquinox(2, 1), -0.4163303977421522785e-4, 1e-14,
-                "IAU 2000B bias-precession-nutation reference mismatch");
-    require_near(gcrsToTrueEquinox(2, 2), 0.9999999329092049734, 1e-12, "IAU 2000B bias-precession-nutation reference mismatch");
+                 "IAU 2000B bias-precession-nutation reference mismatch");
+    require_near(gcrsToTrueEquinox(2, 2), 0.9999999329092049734, 1e-12,
+                 "IAU 2000B bias-precession-nutation reference mismatch");
 
     const Eigen::Matrix3d& matrix = reduction.gcrsToItrs;
     require((matrix.transpose() * matrix - Eigen::Matrix3d::Identity()).norm() < 1e-12,
@@ -169,7 +172,7 @@ void test_gps_model_uses_configured_rtn_accuracy() {
         getQuaternionECItoECEF(measurement.GPS_time_J2000_s).toRotationMatrix() * state.position_eci_m;
     const double reductionDifference_m = (positionEcefFk5 - gpsEciToEcef * state.position_eci_m).norm();
     require_near(reductionDifference_m, 0.0, 10.0,
-                "FK5 and IAU2000B reductions must agree within a small time-aligned frame error");
+                 "FK5 and IAU2000B reductions must agree within a small time-aligned frame error");
 }
 
 void test_sensor_fault_validity_is_shared_and_interval_bounded() {
@@ -201,7 +204,7 @@ void test_sensor_fault_validity_is_shared_and_interval_bounded() {
     require(invalidMeasurement.has_new_GPS_measurement == 0, "An invalid GPS sample must not be published to GNC");
     require_near(invalidMeasurement.GPS_time_J2000_s, 110.0, 0.0, "Invalid GPS attempts must still carry a J2000 timestamp");
     require_near(invalidMeasurement.aocs_time_J2000_s, 110.0, 0.0,
-                "Invalid GPS attempts must still carry the AOCS state time in J2000 seconds");
+                 "Invalid GPS attempts must still carry the AOCS state time in J2000 seconds");
     require(gps.measure(state, 120.0, 20.0).has_new_GPS_measurement == 1,
             "GPS sampling must resume once the fault interval ends");
 }
@@ -224,11 +227,11 @@ void test_rtn_process_noise_uses_orthogonal_configured_axes() {
     const Eigen::Matrix3d velocityCovariance = orbitDetermination.GetInertialStateEstimate().covariance.block<3, 3>(3, 3);
     for (Eigen::Index axis = 0; axis < 3; ++axis) {
         require_near(velocityCovariance(axis, axis), spectralDensityRTN(axis), 1e-12,
-                    "RTN process noise must use the configured radial, transverse, and normal densities");
+                     "RTN process noise must use the configured radial, transverse, and normal densities");
         for (Eigen::Index otherAxis = 0; otherAxis < 3; ++otherAxis) {
             if (axis != otherAxis) {
                 require_near(velocityCovariance(axis, otherAxis), 0.0, 1e-12,
-                            "RTN process-noise axes must remain orthogonal for radial velocity");
+                             "RTN process-noise axes must remain orthogonal for radial velocity");
             }
         }
     }
@@ -259,9 +262,9 @@ void test_shared_memory_gnc_transport() {
     require(receivedSensorMessage.GPS_velocity_ECEF_m_s == input.GPS_velocity_ECEF_m_s,
             "GNC entry point must receive the published GPS velocity");
     require_near(receivedSensorMessage.GPS_time_J2000_s, input.GPS_time_J2000_s, 0.0,
-                "GNC entry point must receive the GPS timestamp in J2000 seconds");
+                 "GNC entry point must receive the GPS timestamp in J2000 seconds");
     require_near(receivedSensorMessage.GPS_covariance_row_major[0], input.GPS_covariance_row_major[0], 0.0,
-                "GNC entry point must receive the GPS covariance");
+                 "GNC entry point must receive the GPS covariance");
 }
 
 void test_shared_memory_region_recovers_stale_object() {
@@ -327,9 +330,9 @@ void test_gnc_state_estimate_publication() {
 
     for (std::size_t axis = 0; axis < 3; ++axis) {
         require_near(estimate.position_ECI_m[axis], expectedPosition(static_cast<Eigen::Index>(axis)), 1e-9,
-                    "Published position must be converted from ECEF to ECI");
+                     "Published position must be converted from ECEF to ECI");
         require_near(estimate.velocity_ECI_m_s[axis], expectedVelocity(static_cast<Eigen::Index>(axis)), 1e-12,
-                    "Published velocity must include Earth-rotation conversion");
+                     "Published velocity must include Earth-rotation conversion");
     }
     const Eigen::Map<const Eigen::Matrix<double, 6, 6, Eigen::RowMajor>> publishedCovariance(
         estimate.covariance_row_major.data());

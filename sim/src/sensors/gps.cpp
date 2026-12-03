@@ -16,7 +16,7 @@ GPSSensor::GPSSensor(const GPSConfig& config, const std::vector<SensorEvent>& ev
 }
 
 GPSSensorMsg GPSSensor::measure(const Eigen::Vector3d& position_eci_m, const Eigen::Vector3d& velocity_eci_m_s,
-                                  double t_J2000_s, double simulationTime_s) {
+                                double t_J2000_s, double simulationTime_s) {
     const Eigen::Vector3d angularMomentum = position_eci_m.cross(velocity_eci_m_s);
     const double positionSquared          = position_eci_m.squaredNorm();
     const double angularMomentumSquared   = angularMomentum.squaredNorm();

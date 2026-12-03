@@ -117,12 +117,12 @@ struct FileWriter::Impl {
     }
 
     void write_state(double epoch_J2000_s, double elapsedTime_s, const Eigen::Vector3d& position_eci_m,
-                    const Eigen::Vector3d& velocity_eci_m_s, const sensorMessage& sensors, const navigationMessage& estimate) {
+                     const Eigen::Vector3d& velocity_eci_m_s, const sensorMessage& sensors, const navigationMessage& estimate) {
         if (closed) { throw std::logic_error("Cannot write to a closed TsFile"); }
 
         const std::uint32_t row = rowCount;
         require_success(tablet.add_timestamp(row, to_unix_timestamp_nanoseconds(epoch_J2000_s, elapsedTime_s)),
-                       "Write TsFile timestamp");
+                        "Write TsFile timestamp");
 
         const auto addValue = [this, row](const std::string& column, auto value) {
             require_success(tablet.add_value(row, column, value), "Write TsFile column " + column);
@@ -226,8 +226,8 @@ FileWriter::~FileWriter() {
 }
 
 void FileWriter::write_state(double epoch_J2000_s, double elapsedTime_s, const Eigen::Vector3d& position_eci_m,
-                            const Eigen::Vector3d& velocity_eci_m_s, const sensorMessage& sensors,
-                            const navigationMessage& estimate) {
+                             const Eigen::Vector3d& velocity_eci_m_s, const sensorMessage& sensors,
+                             const navigationMessage& estimate) {
     impl_->write_state(epoch_J2000_s, elapsedTime_s, position_eci_m, velocity_eci_m_s, sensors, estimate);
 }
 

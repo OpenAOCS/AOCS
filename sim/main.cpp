@@ -60,8 +60,8 @@ int main() {
 
             if (latestNavigationEstimate.valid != 0 && trueStateStep % simulation->logIntervalSteps == 0) {
                 simulation->outputFile->write_state(simulation->epoch_J2000_s, simulation->elapsedTime_s,
-                                                   simulation->state.position_eci_m, simulation->state.velocity_eci_m_s,
-                                                   latestGpsMeasurement, latestNavigationEstimate);
+                                                    simulation->state.position_eci_m, simulation->state.velocity_eci_m_s,
+                                                    latestGpsMeasurement, latestNavigationEstimate);
             }
 
             const auto now = std::chrono::steady_clock::now();

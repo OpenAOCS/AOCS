@@ -23,7 +23,7 @@ Simulation::Environment::Environment(const Config& config) : config_(config) {
 }
 
 Eigen::Vector3d Simulation::Environment::compute_force_eci(const SpacecraftState& state, double epoch_J2000_s,
-                                                         double elapsedTime_s, double mass_kg) const {
+                                                           double elapsedTime_s, double mass_kg) const {
     const aocs::environment::JulianDate date = aocs::environment::JulianDate::from_j2000_sec(epoch_J2000_s + elapsedTime_s);
     const Eigen::Matrix3d eciToEcef          = aocs::environment::EarthRotation(date, date).reduce().gcrsToItrs;
     const Eigen::Vector3d position_ecef_m    = eciToEcef * state.position_eci_m;

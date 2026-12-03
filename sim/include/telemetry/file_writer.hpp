@@ -20,7 +20,7 @@ class FileWriter {
     FileWriter& operator=(const FileWriter&) = delete;
 
     void write_state(double epoch_J2000_s, double elapsedTime_s, const Eigen::Vector3d& position_eci_m,
-                    const Eigen::Vector3d& velocity_eci_m_s, const sensorMessage& sensors, const navigationMessage& estimate);
+                     const Eigen::Vector3d& velocity_eci_m_s, const sensorMessage& sensors, const navigationMessage& estimate);
     void close();
 
   private:
